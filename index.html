@@ -36,7 +36,7 @@ button,input,select{font:inherit;color:inherit}
 .pill{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--sub);color:var(--mut);white-space:nowrap}
 .pill.ok{background:var(--nd);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}
 /* โครงหลัก */
-.lay{display:grid;grid-template-columns:172px minmax(0,1fr)}
+.lay{display:grid;grid-template-columns:192px minmax(0,1fr)}
 .side{border-right:1px solid var(--line);background:var(--card);padding:8px 6px;position:sticky;top:46px;height:calc(100vh - 46px);overflow:auto}
 .side button{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;border:0;background:none;padding:7px 10px;border-radius:6px;cursor:pointer;text-align:left}
 .side button:hover{background:var(--sub)}
@@ -130,6 +130,18 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
 .stm table{width:100%;min-width:0}.stm .si td{border:0;text-align:left;vertical-align:top;height:auto;padding:2px 0;white-space:normal}
 .stm .sb{margin:10px 0}.stm .sb th{position:static;background:#eef1f5}.stm p{font-size:12px;line-height:1.6}
 .stm .sg{display:flex;justify-content:space-around;text-align:center;margin-top:34px;font-size:12px}
+
+/* สีเมนูแต่ละรายการ */
+.side button{--c:var(--acc);position:relative;white-space:nowrap}
+.side button::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c);flex:none;margin-right:2px}
+.side button{justify-content:flex-start}.side button .cnt{margin-left:auto}
+.side button:hover{background:color-mix(in srgb,var(--c) 9%,transparent)}
+.side button.on{background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);box-shadow:inset 3px 0 0 var(--c)}
+.side [data-v=dash]{--c:#2563eb}.side [data-v=out]{--c:#0891b2}.side [data-v=sum]{--c:#7c3aed}.side [data-v=fol]{--c:#dc2626}
+.side [data-v=plan]{--c:#ea580c}.side [data-v=inv]{--c:#ca8a04}.side [data-v=cmp]{--c:#0d9488}.side [data-v=col]{--c:#16a34a}
+.side [data-v=pay]{--c:#db2777}.side [data-v=stm]{--c:#4f46e5}.side [data-v=set]{--c:#64748b}
+@media (prefers-color-scheme:dark){.side [data-v=dash]{--c:#60a5fa}.side [data-v=out]{--c:#22d3ee}.side [data-v=sum]{--c:#a78bfa}.side [data-v=fol]{--c:#f87171}.side [data-v=plan]{--c:#fb923c}.side [data-v=inv]{--c:#facc15}.side [data-v=cmp]{--c:#2dd4bf}.side [data-v=col]{--c:#4ade80}.side [data-v=pay]{--c:#f472b6}.side [data-v=stm]{--c:#818cf8}.side [data-v=set]{--c:#94a3b8}}
+.vh h2{border-left:4px solid var(--vc,var(--acc));padding-left:8px;line-height:1.2}
 /* พิมพ์ / PDF */
 #printArea{display:none}
 @media print{
@@ -206,7 +218,7 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
   <button data-v="set">ตั้งค่า</button>
   <div class="src" id="src">ยังไม่มีข้อมูล</div>
  </nav>
- <main>
+ <main style="--vc:#2563eb">
   <div class="fbar" id="fbar">
    <select id="fCust" class="inp" style="max-width:340px"><option value="">ทุกลูกค้า</option></select>
    <input id="fQ" class="inp" placeholder="🔍 ค้นหา ลูกค้า / ใบส่งสินค้า / ใบวางบิล" style="width:260px">
@@ -684,7 +696,7 @@ $('#rdTxt').onchange=e=>{const t=pd(e.target.value);if(t!=null)setRd(t);else{toa
 $('#rdPick').onchange=e=>{if(e.target.value)setRd(Date.parse(e.target.value))};
 $('#fCust').onchange=$('#fOnly').onchange=render;
 let qt;$('#fQ').oninput=()=>{clearTimeout(qt);qt=setTimeout(render,250)};
-$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;$$('#nav [data-v]').forEach(x=>x.classList.toggle('on',x==b));['dash','out','sum','fol','plan','inv','cmp','col','pay','stm','set'].forEach(k=>$('#v_'+k).hidden=k!=view);$('#fbar').style.display=['pay','set','stm'].includes(view)?'none':''};
+$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;document.querySelector('main').style.setProperty('--vc',getComputedStyle(b).getPropertyValue('--c'));$$('#nav [data-v]').forEach(x=>x.classList.toggle('on',x==b));['dash','out','sum','fol','plan','inv','cmp','col','pay','stm','set'].forEach(k=>$('#v_'+k).hidden=k!=view);$('#fbar').style.display=['pay','set','stm'].includes(view)?'none':''};
 document.addEventListener('click',e=>{const d=e.target.closest('[data-dd]');$$('.dd').forEach(x=>{if(!d||x!=d.parentNode)x.classList.remove('open')});if(d)d.parentNode.classList.toggle('open');
  const x=e.target.closest('[data-x]');if(x){$$('.dd').forEach(z=>z.classList.remove('open'));exportExcel(x.dataset.x)}
  const p=e.target.closest('[data-p]');if(p){$$('.dd').forEach(z=>z.classList.remove('open'));printReport(p.dataset.p)}});
