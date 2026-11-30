@@ -142,6 +142,18 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
 .side [data-v=pay]{--c:#db2777}.side [data-v=stm]{--c:#4f46e5}.side [data-v=set]{--c:#64748b}
 @media (prefers-color-scheme:dark){.side [data-v=dash]{--c:#60a5fa}.side [data-v=out]{--c:#22d3ee}.side [data-v=sum]{--c:#a78bfa}.side [data-v=fol]{--c:#f87171}.side [data-v=plan]{--c:#fb923c}.side [data-v=inv]{--c:#facc15}.side [data-v=cmp]{--c:#2dd4bf}.side [data-v=col]{--c:#4ade80}.side [data-v=pay]{--c:#f472b6}.side [data-v=stm]{--c:#818cf8}.side [data-v=set]{--c:#94a3b8}}
 .vh h2{border-left:4px solid var(--vc,var(--acc));padding-left:8px;line-height:1.2}
+
+/* แถบเมนูด้านข้าง สีเข้ม แยกจากพื้นที่ทำงาน */
+:root{--bg:#eaeef4}
+.side{background:#1f2a3d;border-right:0;color:#d5dbe5}
+.side .grp{color:#8b97ab;letter-spacing:.3px}
+.side button{color:#d5dbe5}
+.side button:hover{background:rgba(255,255,255,.07)}
+.side button.on{background:color-mix(in srgb,var(--c) 30%,#1f2a3d);color:#fff;box-shadow:inset 3px 0 0 var(--c)}
+.side .cnt{color:#9aa6b8}.side button.on .cnt{color:#fff}.side .cnt.o{color:#ff8a80}
+.side .src{border-top-color:rgba(255,255,255,.12);color:#8b97ab}
+.side [data-v=dash]{--c:#60a5fa}.side [data-v=out]{--c:#22d3ee}.side [data-v=sum]{--c:#a78bfa}.side [data-v=fol]{--c:#f87171}.side [data-v=plan]{--c:#fb923c}.side [data-v=inv]{--c:#facc15}.side [data-v=cmp]{--c:#2dd4bf}.side [data-v=col]{--c:#4ade80}.side [data-v=pay]{--c:#f472b6}.side [data-v=stm]{--c:#818cf8}.side [data-v=set]{--c:#94a3b8}
+@media (prefers-color-scheme:dark){:root{--bg:#12151a}.side{background:#0d1016}}
 /* พิมพ์ / PDF */
 #printArea{display:none}
 @media print{
