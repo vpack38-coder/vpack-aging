@@ -105,6 +105,31 @@ body.lock .top,body.lock .lay{display:none}
 #toast div{background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.2);max-width:380px}
 #toast div.bad{background:var(--bad);color:#fff}
 @media(max-width:900px){.lay{grid-template-columns:1fr}.side{position:static;height:auto;display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:4px}.side button{width:auto;white-space:nowrap}.side .grp,.side .src{display:none}.tw{max-height:none}.grid2{grid-template-columns:1fr}}
+
+/* แดชบอร์ด */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi div{box-shadow:inset 3px 0 0 var(--c,var(--line))}.kpi small{display:block;font-size:11px;color:var(--mut)}
+.k-ok{--c:var(--ok)}.k-bad{--c:var(--bad)}.k-warn{--c:var(--warn)}.k-acc{--c:var(--acc)}
+.dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.dg .s2{grid-column:span 2}.dg .panel{margin:0}
+.panel h3{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:baseline}.panel h3 small{font-weight:normal;color:var(--mut);font-size:11px}
+.lgi{font-weight:normal;font-size:11px;color:var(--mut)}.lgi i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:Tahoma,sans-serif;font-size:11px;fill:var(--mut)}svg.ch text.v{fill:var(--fg)}
+.dn{display:flex;gap:16px;align-items:center}.dn svg{width:150px;flex:none}
+.lg div{display:flex;gap:7px;align-items:flex-start;margin:6px 0;font-size:12px}.lg i{width:10px;height:10px;border-radius:2px;margin-top:3px;flex:none}.lg b{font-size:14px}.lg small{color:var(--mut)}
+.hb{display:grid;grid-template-columns:minmax(110px,210px) 1fr 100px;gap:8px;align-items:center;font-size:12px;margin:4px 0}
+.hb>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb>i{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--sub)}.hb>i>u{display:block;height:100%}
+.hb>b{text-align:right;font-weight:normal;font-variant-numeric:tabular-nums}
+.risk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.risk div{border:1px solid var(--line);border-top:3px solid;border-radius:6px;padding:6px 8px}
+.risk span{display:block;font-size:11px;color:var(--mut)}.risk b{font-size:16px}.risk small{display:block;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+@media(max-width:1250px){.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.dg{grid-template-columns:1fr}.dg .s2{grid-column:auto}}
+/* ใบแจ้งยอด */
+.paper{background:#fff;color:#1d2430;max-width:840px;padding:28px 34px;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.stm{--line:#c9ced6;--ov:#fff1ef;--sub:#eef1f5;--bad:#b42318;--mut:#555;--fg:#000}
+.stm .sh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}.stm .sh b{font-size:15px}.stm .sh .r{text-align:right}
+.stm table{width:100%;min-width:0}.stm .si td{border:0;text-align:left;vertical-align:top;height:auto;padding:2px 0;white-space:normal}
+.stm .sb{margin:10px 0}.stm .sb th{position:static;background:#eef1f5}.stm p{font-size:12px;line-height:1.6}
+.stm .sg{display:flex;justify-content:space-around;text-align:center;margin-top:34px;font-size:12px}
 /* พิมพ์ / PDF */
 #printArea{display:none}
 @media print{
@@ -121,10 +146,14 @@ body.lock .top,body.lock .lay{display:none}
  #printArea .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px}
  #printArea .ph b{font-size:12pt}#printArea .ph .r{text-align:right;font-size:8pt}
  #printArea h4{margin:10px 0 4px;font-size:10pt}
- #printArea .kpi{border-color:#999;display:grid;grid-template-columns:repeat(7,1fr)}#printArea .kpi div{padding:4px 6px}#printArea .kpi span{font-size:7pt}#printArea .kpi b{font-size:11pt}
+ #printArea .kpi{border-color:#999}#printArea .kpi div{padding:4px 6px}#printArea .kpi span{font-size:7pt}#printArea .kpi b{font-size:11pt}
  #printArea .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
  #printArea .bar>b{width:90px}
  #printArea .sec{break-inside:avoid}
+ #printArea .dg{grid-template-columns:1fr 1fr;gap:6px 14px}#printArea .dg .s2{grid-column:span 2}#printArea .hb{margin:2px 0;font-size:8pt}#printArea svg.ch{max-height:150px}
+ #printArea .kpi{grid-template-columns:repeat(6,1fr)}
+ #printArea .pg{break-after:page}#printArea .pg:last-child{break-after:auto}
+ #printArea .stm{font-size:10pt}
 }
 </style>
 <style id="pageStyle"></style>
@@ -149,11 +178,11 @@ body.lock .top,body.lock .lay{display:none}
  <button class="btn" id="btnSave" title="บันทึกขึ้น Google Sheets">☁ บันทึก</button>
  <div class="dd" id="ddX"><button class="btn" data-dd>⬇ Excel ▾</button><div class="menu">
   <button data-x="all"><b>ทุกรายงาน</b><small>ไฟล์เดียว แยกชีต — ส่งเจ้านายทำงานต่อ</small></button><hr>
-  <button data-x="dash">สรุปผู้บริหาร</button><button data-x="out">รายบิล</button><button data-x="sum">สรุปรายลูกค้า</button><button data-x="fol">ติดตามหนี้เกินกำหนด</button><button data-x="pay">ประวัติรับชำระ</button>
+  <button data-x="dash">สรุปผู้บริหาร</button><button data-x="out">รายบิล</button><button data-x="sum">สรุปรายลูกค้า</button><button data-x="fol">ติดตามหนี้เกินกำหนด</button><hr><button data-x="plan">แผนเรียกเก็บรายเดือน</button><button data-x="inv">หนี้ตามเดือนส่งสินค้า</button><button data-x="cmp">เทียบเครดิตเดิม / ใหม่</button><button data-x="col">สรุปรับชำระ</button><button data-x="pay">ประวัติรับชำระ (รายการ)</button>
  </div></div>
  <div class="dd" id="ddP"><button class="btn" data-dd>🖨 PDF ▾</button><div class="menu">
   <button data-p="dash"><b>สรุปผู้บริหาร</b><small>A4 แนวตั้ง · อ่านง่าย สำหรับส่งรายงาน</small></button><hr>
-  <button data-p="out">รายบิล<small>A4 แนวนอน</small></button><button data-p="sum">สรุปรายลูกค้า<small>A4 แนวนอน</small></button><button data-p="fol">ติดตามหนี้เกินกำหนด<small>A4 แนวตั้ง</small></button><button data-p="pay">ประวัติรับชำระ<small>A4 แนวนอน</small></button>
+  <button data-p="out">รายบิล<small>A4 แนวนอน</small></button><button data-p="sum">สรุปรายลูกค้า<small>A4 แนวนอน</small></button><button data-p="fol">ติดตามหนี้เกินกำหนด<small>A4 แนวตั้ง</small></button><hr><button data-p="plan">แผนเรียกเก็บรายเดือน<small>A4 แนวนอน</small></button><button data-p="inv">หนี้ตามเดือนส่งสินค้า<small>A4 แนวนอน</small></button><button data-p="cmp">เทียบเครดิตเดิม / ใหม่<small>A4 แนวนอน</small></button><button data-p="col">สรุปรับชำระ<small>A4 แนวนอน</small></button><button data-p="pay">ประวัติรับชำระ (รายการ)<small>A4 แนวนอน</small></button>
   <hr><div class="hint" style="padding:4px 10px">หน้าต่างพิมพ์ → ปลายทาง “บันทึกเป็น PDF”<br>เปิด “กราฟิกพื้นหลัง” เพื่อให้มีสีแถว</div>
  </div></div>
  <button class="btn" id="btnOut" title="ออกจากระบบ">⏻</button>
@@ -166,8 +195,14 @@ body.lock .top,body.lock .lay{display:none}
   <button data-v="out">รายบิล <span class="cnt" id="cOut"></span></button>
   <button data-v="sum">สรุปรายลูกค้า <span class="cnt" id="cSum"></span></button>
   <button data-v="fol">ติดตามเกินกำหนด <span class="cnt o" id="cFol"></span></button>
+  <div class="grp">วิเคราะห์</div>
+  <button data-v="plan">แผนเรียกเก็บรายเดือน</button>
+  <button data-v="inv">หนี้ตามเดือนส่งสินค้า</button>
+  <button data-v="cmp">เทียบเครดิตเดิม / ใหม่</button>
+  <button data-v="col">สรุปรับชำระ</button>
   <div class="grp">งาน</div>
   <button data-v="pay">ตัดชำระ <span class="cnt" id="cPay"></span></button>
+  <button data-v="stm">ใบแจ้งยอดลูกค้า</button>
   <button data-v="set">ตั้งค่า</button>
   <div class="src" id="src">ยังไม่มีข้อมูล</div>
  </nav>
@@ -183,7 +218,12 @@ body.lock .top,body.lock .lay{display:none}
   <section id="v_out" hidden></section>
   <section id="v_sum" hidden></section>
   <section id="v_fol" hidden></section>
+  <section id="v_plan" hidden></section>
+  <section id="v_inv" hidden></section>
+  <section id="v_cmp" hidden></section>
+  <section id="v_col" hidden></section>
   <section id="v_pay" hidden></section>
+  <section id="v_stm" hidden></section>
   <section id="v_set" hidden>
    <div class="panel">
     <h3>การเชื่อมต่อ Google Sheets</h3>
@@ -317,13 +357,18 @@ function compute(){
 /* ===== แสดงผล ===== */
 const dropHTML=()=>`<label class="drop" style="display:block;cursor:pointer"><b>ลากไฟล์ PCRAGING3.CSV มาวางตรงนี้</b>หรือคลิกเพื่อเลือกไฟล์ (ส่งออกจาก AutoFlight)${apiUrl()?'<br><br>หรือกด “⟳ โหลดจาก Sheets” เพื่อดึงข้อมูลที่บันทึกไว้':''}<input type="file" accept=".csv,.CSV,text/csv" hidden data-file></label>`;
 function render(){
- if(!rows.length){['dash','out','sum','fol'].forEach(k=>$('#v_'+k).innerHTML=dropHTML());$('#v_pay').innerHTML=dropHTML();['cOut','cSum','cFol','cPay'].forEach(k=>$('#'+k).textContent='');$('#src').textContent='ยังไม่มีข้อมูล';M=null;return}
+ if(!rows.length){['dash','out','sum','fol','plan','inv','cmp','col','stm'].forEach(k=>$('#v_'+k).innerHTML=dropHTML());$('#v_pay').innerHTML=dropHTML();['cOut','cSum','cFol','cPay'].forEach(k=>$('#'+k).textContent='');$('#src').textContent='ยังไม่มีข้อมูล';M=null;return}
  M=compute();
  $('#v_dash').innerHTML=dashHTML(M);
  $('#v_out').innerHTML=`<div class="vh"><h2>รายบิล</h2><span>${M.nb} บิล · ${M.groups.length} ลูกค้า${M.flt?' · '+esc(M.flt):''}</span></div><div class="tw">${M.groups.length?billsHTML(M):'<div class="empty">ไม่พบรายการตามเงื่อนไข</div>'}</div>`;
  $('#v_sum').innerHTML=`<div class="vh"><h2>สรุปรายลูกค้า</h2><span>เรียงตามยอดหนี้มากไปน้อย${M.flt?' · '+esc(M.flt):''}</span></div><div class="tw">${sumHTML(M)}</div>`;
  $('#v_fol').innerHTML=`<div class="vh"><h2>ติดตามหนี้เกินกำหนด</h2><span>เรียงตามจำนวนวันที่เกินมากไปน้อย${M.flt?' · '+esc(M.flt):''}</span></div><div class="tw">${folHTML(M)}</div>`;
- renderPay();
+ const hd=k=>`<div class="vh"><h2>${RPT[k][0]}</h2><span>${RPT[k][1]}${M.flt&&k!='col'?' · '+esc(M.flt):''}</span></div>`;
+ $('#v_plan').innerHTML=hd('plan')+(M.groups.length?`<div class="tw">${pivotHTML(pivot(M,planKey),planLbl,true)}</div>`:'<div class="empty">ไม่พบรายการ</div>');
+ $('#v_inv').innerHTML=hd('inv')+(M.groups.length?`<div class="tw">${pivotHTML(pivot(M,invKey),invLbl,false)}</div>`:'<div class="empty">ไม่พบรายการ</div>');
+ $('#v_cmp').innerHTML=hd('cmp')+cmpHTML(M);
+ $('#v_col').innerHTML=hd('col')+colHTML();
+ renderPay();renderStm();
  $('#cOut').textContent=M.nb;$('#cSum').textContent=M.groups.length;$('#cFol').textContent=M.fo.length||'';$('#cPay').textContent=pay.length||'';
  $('#src').innerHTML=esc(srcInfo||'ข้อมูลจากไฟล์ CSV')+'<br>'+rows.length+' บิล · '+Object.keys(cust).length+' ลูกค้า';
 }
@@ -354,20 +399,109 @@ function folHTML(M){
  return `<table><thead><tr>${th(['รหัสลูกค้า','ชื่อลูกค้า','ใบส่งสินค้า','ใบวางบิล','วันที่ต้องชำระ','เกินกำหนด (วัน)','ยอดหนี้','ยอดแบ่งเช็ค','คงเหลือ'],'g4')}</tr></thead><tbody>${M.fo.map(({g,r,x,cq})=>`<tr><td class="l">${esc(g)}</td><td class="l" title="${esc(cust[g].name)}">${esc(sn(g))}</td><td class="l">${esc(r.ref)}</td><td class="l">${esc(r.lay)}</td><td class="c">${fd(x.due)}</td><td class="o c"><b>${x.d}</b></td><td>${fmt(r.amt)}</td><td>${fmt(cq)}</td><td>${fmt(r.amt-cq)}</td></tr>`).join('')}<tr class="gt"><td colspan="6" class="l">รวม ${M.fo.length} บิล</td><td>${fmt(fT)}</td><td>${fmt(fC)}</td><td>${fmt(fT-fC)}</td></tr></tbody></table>`;
 }
 const pct=(v,t)=>t?(v/t*100).toFixed(1)+'%':'';
+/* ---- กราฟ (SVG ในไฟล์ ไม่ต้องโหลดเพิ่ม) ---- */
+const NDC=['#0b6b45','#1f8a5b','#45a877','#7cc59f','#b4e0c8'],OVC=['#f2b0a9','#ec8f86','#e36b61','#d24b40','#b8372c','#85241b'];
+const kfmt=v=>{const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?(v/1e3).toFixed(0)+'K':v?v.toFixed(0):'0'};
+const thShort=k=>{const [y,m]=k.split('-');return TM[+m-1]+String(+y+543).slice(2)};
+function colChart(data,H,W){H=H||180;W=W||Math.max(360,data.length*72);const pb=36,pt=18,n=data.length||1,step=(W-20)/n,bw=Math.min(48,step*.62),mx=Math.max(...data.map(d=>d.v),1);
+ let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" style="height:${H}px" preserveAspectRatio="xMidYMid meet"><line x1="10" x2="${W-10}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/>`;
+ data.forEach((d,i)=>{const x=10+step*i+step/2,h=(H-pb-pt)*d.v/mx,y=H-pb-h;
+  s+=`<g><title>${esc(d.t||d.l)}: ${fmt0(d.v)}</title><rect x="${(x-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(d.v?Math.max(h,1.5):0).toFixed(1)}" rx="3" fill="${d.c}"/>${d.v?`<text class="v" x="${x.toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle">${kfmt(d.v)}</text>`:''}<text x="${x.toFixed(1)}" y="${H-pb+14}" text-anchor="middle">${esc(d.l)}</text>${d.l2?`<text x="${x.toFixed(1)}" y="${H-pb+28}" text-anchor="middle" style="font-size:10px">${esc(d.l2)}</text>`:''}</g>`});
+ return s+'</svg>'}
+function donut(parts,big,small){const R=56,r=37,c=60,tot=parts.reduce((s,p)=>s+p.v,0);let a=-Math.PI/2,s=`<svg class="ch" viewBox="0 0 120 120">`;
+ const P=(rad,t)=>(c+rad*Math.cos(t)).toFixed(2)+' '+(c+rad*Math.sin(t)).toFixed(2);
+ if(!tot)s+=`<circle cx="60" cy="60" r="${(R+r)/2}" fill="none" stroke="var(--sub)" stroke-width="${R-r}"/>`;
+ parts.forEach(p=>{if(!p.v)return;const f=p.v/tot;if(f>.9999){s+=`<circle cx="60" cy="60" r="${(R+r)/2}" fill="none" stroke="${p.c}" stroke-width="${R-r}"/>`;return}
+  const b=a+f*2*Math.PI,L=f>.5?1:0;s+=`<path d="M${P(R,a)}A${R} ${R} 0 ${L} 1 ${P(R,b)}L${P(r,b)}A${r} ${r} 0 ${L} 0 ${P(r,a)}Z" fill="${p.c}"><title>${p.l}: ${fmt0(p.v)}</title></path>`;a=b});
+ return s+`<text x="60" y="56" text-anchor="middle" style="font-size:9px">${small}</text><text class="v" x="60" y="72" text-anchor="middle" style="font-size:14px;font-weight:bold">${big}</text></svg>`}
+function hbars(list){const mx=Math.max(...list.map(G=>G.T),1);return list.map(G=>`<div class="hb"><span title="${esc(G.g+' '+G.nm)}">${esc(G.g)} ${esc(sn(G.g))}</span><i><u style="width:${G.ov/mx*100}%;background:var(--bad)" title="เกินกำหนด ${fmt0(G.ov)}"></u><u style="width:${G.nd/mx*100}%;background:var(--ok)" title="ยังไม่ถึงกำหนด ${fmt0(G.nd)}"></u></i><b>${fmt(G.T)}</b></div>`).join('')||'<div class="hint">ไม่มีข้อมูล</div>'}
+const lgd=a=>`<span class="lgi">${a.map(([c,l])=>`<i style="background:${c}"></i>${l}`).join(' &nbsp;')}</span>`;
+
+/* ---- ตัวเลขสรุป ---- */
 function kpiHTML(M){
- const nCust=M.groups.length,nOvC=M.groups.filter(G=>G.ov>0).length;
- return `<div class="kpi"><div><span>ยอดรวมหนี้</span><b>${fmt0(M.GT)}</b></div><div><span>ยังไม่ถึงกำหนด</span><b class="n">${fmt0(M.nd)}</b></div><div><span>เกินกำหนด (${pct(M.ov,M.GT)||'0%'})</span><b class="o">${fmt0(M.ov)}</b></div><div><span>ลูกค้า / ที่มียอดเกิน</span><b>${nCust} / <em class="o">${nOvC}</em></b></div><div><span>บิล / ที่เกินกำหนด</span><b>${M.nb} / <em class="o">${M.fo.length}</em></b></div><div><span>ยอดแบ่งเช็คชำระ</span><b>${fmt0(M.GC)}</b></div><div><span>คงเหลือหลังแบ่งเช็ค</span><b>${fmt0(M.GT-M.GC)}</b></div></div>`;
+ const nOvC=M.groups.filter(G=>G.ov>0).length,dt=[0,0];for(const G of M.groups)for(const {r,x} of G.items)if(x.d<=0&&x.d>-30){dt[0]+=r.amt;dt[1]++}
+ return `<div class="kpi">${[
+  ['acc','ยอดรวมหนี้',fmt0(M.GT),M.nb+' บิล · '+M.groups.length+' ลูกค้า'],
+  ['ok','ยังไม่ถึงกำหนด',fmt0(M.nd),(pct(M.nd,M.GT)||'0%')+' ของยอดรวม'],
+  ['bad','เกินกำหนด (ต้องเรียกเก็บ)',fmt0(M.ov),(pct(M.ov,M.GT)||'0%')+' · '+M.fo.length+' บิล'],
+  ['warn','จะครบกำหนดใน 30 วัน',fmt0(dt[0]),dt[1]+' บิล · ถึง '+fd(rd+29*DAY)],
+  ['bad','ลูกค้าที่มียอดเกินกำหนด',nOvC+' ราย','จากทั้งหมด '+M.groups.length+' ราย'],
+  ['acc','ยอดแบ่งเช็คชำระ',fmt0(M.GC),'คงเหลือ '+fmt0(M.GT-M.GC)]
+ ].map(([k,a,b,c])=>`<div class="k-${k}"><span>${a}</span><b class="${k=='ok'?'n':k=='bad'?'o':''}">${b}</b><small>${c}</small></div>`).join('')}</div>`;
 }
-function agingBars(M){const mx=Math.max(...M.G,1);return BK.map((l,i)=>`<div class="bar"><span>${l}</span><i><u style="width:${M.G[i]/mx*100}%;background:${i<5?'var(--ok)':'var(--bad)'}"></u></i><b>${fmt(M.G[i])||'–'}</b><em>${pct(M.G[i],M.GT)}</em></div>`).join('')}
 function topOv(M,n){return M.groups.filter(G=>G.ov>0).sort((a,b)=>b.ov-a.ov).slice(0,n)}
 function topHTML(M,n){const t=topOv(M,n);return `<table><thead><tr>${th(['ลูกค้า'],'g4')}${th(['เกินกำหนด'],'g4')}${th(['ยังไม่ถึงกำหนด'],'g3')}${th(['ยอดรวมหนี้'],'g5')}</tr></thead><tbody>${t.map(G=>`<tr><td class="l">${esc(G.g)} ${esc(sn(G.g))}</td><td class="o">${fmt(G.ov)}</td><td class="n">${fmt(G.nd)}</td><td>${fmt(G.T)}</td></tr>`).join('')||'<tr><td colspan="4" class="c">ไม่มียอดเกินกำหนด</td></tr>'}</tbody></table>`}
 function dueList(M){return Object.keys(M.due).sort().map(k=>[k=='0'?'เกินกำหนดแล้ว (ต้องเรียกเก็บ)':k=='9'?'ไม่ระบุวันครบกำหนด':'ครบกำหนด '+thMonth(k),M.due[k][1],M.due[k][0],k=='0'])}
-function dueHTML(M){const L=dueList(M);return `<table><thead><tr>${th(['เดือนที่ต้องชำระ','จำนวนบิล','ยอดเงิน','สะสม'],'g2')}</tr></thead><tbody>${(()=>{let c=0;return L.map(([a,n,v,o])=>{c+=v;return `<tr><td class="l ${o?'o':''}">${a}</td><td>${n}</td><td class="${o?'o':''}">${fmt(v)}</td><td>${fmt(c)}</td></tr>`}).join('')})()}</tbody></table>`}
+function dueHTML(M){const L=dueList(M);let c=0;return `<table><thead><tr>${th(['เดือนที่ต้องชำระ','จำนวนบิล','ยอดเงิน','สะสม'],'g2')}</tr></thead><tbody>${L.map(([a,n,v,o])=>{c+=v;return `<tr><td class="l ${o?'o':''}">${a}</td><td>${n}</td><td class="${o?'o':''}">${fmt(v)}</td><td>${fmt(c)}</td></tr>`}).join('')}</tbody></table>`}
+function riskData(M){const R=[['เกิน 60 วันขึ้นไป',d=>d>60,'var(--bad)'],['เกิน 31–60 วัน',d=>d>30&&d<=60,'#e36b61'],['เกิน 1–30 วัน',d=>d>0&&d<=30,'var(--warn)'],['ยังไม่มียอดเกิน',d=>d<=0,'var(--ok)']].map(([l,f,c])=>({l,f,c,n:0,ov:0,T:0}));
+ for(const G of M.groups){const md=Math.max(...G.items.map(i=>i.x.d));const b=R.find(z=>z.f(md));b.n++;b.ov+=G.ov;b.T+=G.T}return R}
+function chartAging(M){return colChart(BK.map((l,i)=>({l:i<5?NB[i]:OB[i-5],l2:i<5?'จะถึง':'เกิน',v:M.G[i],c:i<5?NDC[i]:OVC[i-5],t:l+' วัน'})))}
+function chartDue(M){const mk=iso(rd).slice(0,7);return colChart(Object.keys(M.due).sort().filter(k=>k!='9').map(k=>({l:k=='0'?'เกินแล้ว':thShort(k),l2:M.due[k][1]+' บิล',v:M.due[k][0],c:k=='0'?'var(--bad)':k==mk?'var(--warn)':'var(--acc)',t:k=='0'?'เกินกำหนดแล้ว':'ครบกำหนด '+thMonth(k)})))}
+function chartCol(){const by={};pay.forEach(p=>{const k=p.d.slice(0,7);by[k]=(by[k]||0)+p.net});const ks=Object.keys(by).sort().slice(-6);
+ return ks.length?colChart(ks.map(k=>({l:thShort(k),v:by[k],c:'var(--acc)',t:'รับจริง '+thMonth(k)})),170,380):'<div class="empty" style="padding:30px 10px">ยังไม่มีการบันทึกรับชำระ<br><small>บันทึกที่เมนู “ตัดชำระ”</small></div>'}
+function donutBox(M){return `<div class="dn">${donut([{v:M.nd,c:'var(--ok)',l:'ยังไม่ถึงกำหนด'},{v:M.ov,c:'var(--bad)',l:'เกินกำหนด'}],kfmt(M.GT),'ยอดรวมหนี้')}<div class="lg"><div><i style="background:var(--ok)"></i><span>ยังไม่ถึงกำหนด<br><b class="n">${fmt0(M.nd)}</b> <small>${pct(M.nd,M.GT)}</small></span></div><div><i style="background:var(--bad)"></i><span>เกินกำหนด<br><b class="o">${fmt0(M.ov)}</b> <small>${pct(M.ov,M.GT)}</small></span></div><div><i style="background:var(--acc)"></i><span>ยอดแบ่งเช็คชำระ<br><b>${fmt0(M.GC)}</b></span></div></div></div>`}
+function riskBox(M){return `<div class="risk">${riskData(M).map(z=>`<div style="border-top-color:${z.c}"><span>${z.l}</span><b>${z.n} ราย</b><small>${z.l=='ยังไม่มียอดเกิน'?'หนี้ '+fmt0(z.T):'เกิน '+fmt0(z.ov)}</small></div>`).join('')}</div><div class="hint" style="margin-top:6px">จัดกลุ่มลูกค้าตามบิลที่เกินกำหนดนานที่สุดของลูกค้ารายนั้น</div>`}
 function dashHTML(M){
+ const soon=[];for(const G of M.groups)for(const it of G.items)if(it.x.d<=0&&it.x.d>=-15)soon.push(Object.assign({g:G.g},it));soon.sort((a,b)=>b.x.d-a.x.d);
  return `<div class="vh"><h2>ภาพรวม ณ วันที่ ${fd(rd)}</h2><span>${M.flt?esc(M.flt):'ทุกลูกค้า'}</span></div>${kpiHTML(M)}
- <div class="grid2"><div class="panel"><h3>อายุหนี้แยกตามช่วง (วัน)</h3>${agingBars(M)}</div><div class="panel"><h3>ลูกค้าที่มียอดเกินกำหนดสูงสุด</h3>${topHTML(M,10)}</div>
- <div class="panel"><h3>ประมาณการรับเงินตามเดือนที่ต้องชำระ</h3>${dueHTML(M)}</div><div class="panel"><h3>บิลที่เกินกำหนดนานที่สุด</h3>${M.fo.length?`<table><thead><tr>${th(['ลูกค้า','ใบส่งสินค้า','วันที่ต้องชำระ','เกิน (วัน)','ยอดหนี้'],'g4')}</tr></thead><tbody>${M.fo.slice(0,10).map(({g,r,x})=>`<tr><td class="l">${esc(g)} ${esc(sn(g))}</td><td class="l">${esc(r.ref)}</td><td class="c">${fd(x.due)}</td><td class="o c">${x.d}</td><td>${fmt(r.amt)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty" style="padding:20px">ไม่มีบิลเกินกำหนด</div>'}</div></div>`;
+ <div class="dg">
+  <div class="panel"><h3>สถานะหนี้</h3>${donutBox(M)}</div>
+  <div class="panel s2"><h3>อายุหนี้แยกตามช่วง (วัน) ${lgd([['var(--ok)','ยังไม่ถึงกำหนด'],['var(--bad)','เกินกำหนด']])}</h3>${chartAging(M)}</div>
+  <div class="panel s2"><h3>ลูกค้ายอดหนี้สูงสุด 10 ราย ${lgd([['var(--bad)','เกินกำหนด'],['var(--ok)','ยังไม่ถึงกำหนด']])}</h3>${hbars(M.sum.slice(0,10))}</div>
+  <div class="panel"><h3>กลุ่มลูกค้าตามระดับความเสี่ยง</h3>${riskBox(M)}</div>
+  <div class="panel s2"><h3>ยอดที่จะเรียกเก็บตามเดือนที่ต้องชำระ ${lgd([['var(--bad)','เกินแล้ว'],['var(--warn)','เดือนนี้'],['var(--acc)','เดือนถัดไป']])}</h3>${chartDue(M)}</div>
+  <div class="panel"><h3>รับชำระย้อนหลัง 6 เดือน <small>ยอดรับจริง</small></h3>${chartCol()}</div>
+  <div class="panel s2"><h3>บิลที่เกินกำหนดนานที่สุด <small>${M.fo.length} บิล</small></h3>${M.fo.length?`<table><thead><tr>${th(['ลูกค้า','ใบส่งสินค้า','วันที่ต้องชำระ','เกิน (วัน)','ยอดหนี้'],'g4')}</tr></thead><tbody>${M.fo.slice(0,8).map(({g,r,x})=>`<tr><td class="l">${esc(g)} ${esc(sn(g))}</td><td class="l">${esc(r.ref)}</td><td class="c">${fd(x.due)}</td><td class="o c"><b>${x.d}</b></td><td>${fmt(r.amt)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty" style="padding:20px">ไม่มีบิลเกินกำหนด</div>'}</div>
+  <div class="panel"><h3>ใกล้ครบกำหนดใน 15 วัน <small>${soon.length} บิล · ${fmt0(soon.reduce((s,i)=>s+i.r.amt,0))}</small></h3>${soon.length?`<table><thead><tr>${th(['ลูกค้า','ครบกำหนด','อีก (วัน)','ยอด'],'g3')}</tr></thead><tbody>${soon.slice(0,8).map(({g,r,x})=>`<tr><td class="l">${esc(g)} ${esc(sn(g)).slice(0,14)}</td><td class="c">${fd(x.due)}</td><td class="c n">${-x.d}</td><td>${fmt(r.amt)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty" style="padding:20px">ไม่มีบิลที่จะครบกำหนดใน 15 วัน</div>'}</div>
+ </div>`;
 }
+
+/* ===== รายงานเพิ่มเติม ===== */
+const RPT={plan:['แผนเรียกเก็บรายเดือน','ยอดค้างแยกตามเดือนที่ต้องชำระ (ใช้วางแผนตามเก็บเงิน)'],inv:['หนี้ตามเดือนที่ส่งสินค้า','ยอดค้างแยกตามเดือนที่ออกบิล (ดูว่าค้างมาตั้งแต่เดือนไหน)'],cmp:['เทียบเครดิตเดิม / ใหม่','เกินกำหนดถ้าใช้วันครบกำหนดเดิมในระบบ เทียบกับเงื่อนไขวางบิลสิ้นเดือน'],col:['สรุปรับชำระ','จากประวัติที่บันทึกในเมนู ตัดชำระ · แยกเดือน วิธีชำระ และพฤติกรรมการจ่ายของลูกค้า']};
+function pivot(M,kf){const ks=new Set(),out=[],tot={};let GT=0;
+ for(const G of M.groups){const c={};for(const {r,x} of G.items){const k=kf(r,x);ks.add(k);c[k]=(c[k]||0)+r.amt;tot[k]=(tot[k]||0)+r.amt}out.push({G,c});GT+=G.T}
+ return{keys:[...ks].sort(),rows:out.sort((a,b)=>b.G.T-a.G.T),tot,GT}}
+const planKey=(r,x)=>x.d>0?'0':x.due==null?'9':iso(x.due).slice(0,7),planLbl=k=>k=='0'?'เกินกำหนดแล้ว':k=='9'?'ไม่ระบุ':thMonth(k);
+const invKey=r=>ym(r),invLbl=k=>k=='-'?'ไม่ระบุ':thMonth(k);
+function pivotHTML(P,lbl,redFirst){
+ return `<table><thead><tr>${th(['รหัสลูกค้า','ชื่อลูกค้า'],'g1')}${P.keys.map((k,i)=>`<th class="${redFirst&&k=='0'?'g4':'g2'}">${lbl(k)}</th>`).join('')}${th(['ยอดรวม'],'g5')}</tr></thead><tbody>${P.rows.map(({G,c})=>`<tr><td class="l">${esc(G.g)}</td><td class="l">${esc(sn(G.g))}</td>${P.keys.map(k=>`<td class="${redFirst&&k=='0'?'o':''}">${fmt(c[k]||0)}</td>`).join('')}<td><b>${fmt(G.T)}</b></td></tr>`).join('')}<tr class="gt"><td colspan="2" class="l">รวม ${P.rows.length} ลูกค้า</td>${P.keys.map(k=>`<td>${fmt(P.tot[k])}</td>`).join('')}<td>${fmt(P.GT)}</td></tr><tr class="st"><td colspan="2" class="l">สัดส่วน</td>${P.keys.map(k=>`<td>${pct(P.tot[k],P.GT)}</td>`).join('')}<td>100%</td></tr></tbody></table>`}
+function cmpData(M){const L=M.groups.map(G=>{let ovO=0,ovN=0,nO=0,nN=0,sh=0,sa=0;
+  for(const {r,x} of G.items){const dO=r.due==null?0:Math.round((rd-r.due)/DAY);if(dO>0){ovO+=r.amt;nO++}if(x.d>0){ovN+=r.amt;nN++}if(r.due!=null&&x.due!=null){sh+=(x.due-r.due)/DAY*r.amt;sa+=r.amt}}
+  return{G,ovO,ovN,nO,nN,diff:ovO-ovN,sh:sa?sh/sa:0}}).sort((a,b)=>b.diff-a.diff||b.G.T-a.G.T);
+ const T=L.reduce((t,z)=>{t.T+=z.G.T;t.ovO+=z.ovO;t.ovN+=z.ovN;t.nO+=z.nO;t.nN+=z.nN;return t},{T:0,ovO:0,ovN:0,nO:0,nN:0});return{L,T}}
+function cmpHTML(M){const {L,T}=cmpData(M);
+ return `<div class="kpi" style="max-width:900px"><div class="k-bad"><span>เกินกำหนด ตามวันครบกำหนดเดิม</span><b class="o">${fmt0(T.ovO)}</b><small>${T.nO} บิล · ${pct(T.ovO,T.T)}</small></div><div class="k-warn"><span>เกินกำหนด ตามเงื่อนไขใหม่</span><b>${fmt0(T.ovN)}</b><small>${T.nN} บิล · ${pct(T.ovN,T.T)}</small></div><div class="k-ok"><span>ผลต่าง (เลื่อนออกไป)</span><b class="n">${fmt0(T.ovO-T.ovN)}</b><small>${T.nO-T.nN} บิล</small></div></div>
+ <div class="tw"><table><thead><tr>${th(['รหัสลูกค้า','ชื่อลูกค้า','เงื่อนไขใหม่'],'g1')}${th(['ยอดหนี้'],'g5')}${th(['เกินกำหนด (เดิม)','บิล'],'g4')}${th(['เกินกำหนด (ใหม่)','บิล'],'g2')}${th(['ผลต่าง','เลื่อนวันครบกำหนดเฉลี่ย (วัน)'],'g3')}</tr></thead><tbody>${L.map(z=>`<tr><td class="l">${esc(z.G.g)}</td><td class="l">${esc(sn(z.G.g))}</td><td class="l">${z.G.m?'สิ้นเดือน +'+z.G.cr+' วัน':'ตามระบบ'}</td><td>${fmt(z.G.T)}</td><td class="o">${fmt(z.ovO)}</td><td class="c">${z.nO||''}</td><td>${fmt(z.ovN)}</td><td class="c">${z.nN||''}</td><td class="${z.diff>0?'n':z.diff<0?'o':''}">${fmt(z.diff)}</td><td class="c">${z.sh?(z.sh>0?'+':'')+z.sh.toFixed(1):''}</td></tr>`).join('')}<tr class="gt"><td colspan="3" class="l">รวม</td><td>${fmt(T.T)}</td><td>${fmt(T.ovO)}</td><td class="c">${T.nO}</td><td>${fmt(T.ovN)}</td><td class="c">${T.nN}</td><td>${fmt(T.ovO-T.ovN)}</td><td></td></tr></tbody></table></div>
+ <div class="hint" style="margin-top:6px">ผลต่าง + = ยอดที่ตามวันครบกำหนดเดิมนับว่าเกินแล้ว แต่ตามเงื่อนไขใหม่ยังไม่เกิน · “เลื่อนวันครบกำหนดเฉลี่ย” ถ่วงน้ำหนักตามยอดเงิน (+ = ช้ากว่าเดิมกี่วัน)</div>`}
+function colData(){const fg=$('#fCust').value,P=pay.filter(p=>!fg||p.g==fg),ref={};rows.forEach(r=>ref[r.ref]=r);
+ const byM={},byC={};
+ for(const p of P){const k=p.d.slice(0,7),m=byM[k]=byM[k]||{n:0,gross:0,wht:0,net:0,chq:0,tr:0,cash:0};m.n++;m.gross+=p.gross;m.wht+=p.wht;m.net+=p.net;m[p.m=='เช็ค'?'chq':p.m=='เงินโอน'?'tr':'cash']+=p.net;
+  const c=byC[p.g]=byC[p.g]||{n:0,b:0,gross:0,wht:0,net:0,lw:0,la:0,last:''};c.n++;c.gross+=p.gross;c.wht+=p.wht;c.net+=p.net;if(p.d>c.last)c.last=p.d;
+  const pt=Date.parse(p.d);for(const k in p.items){c.b++;const r=ref[k];if(r&&cfg[r.g]){const x=calc(r);if(x.due!=null){c.lw+=(pt-x.due)/DAY*p.items[k];c.la+=p.items[k]}}}}
+ return{P,byM,byC}}
+function colHTML(){const {P,byM,byC}=colData();if(!P.length)return '<div class="empty">ยังไม่มีการบันทึกรับชำระ — บันทึกได้ที่เมนู “ตัดชำระ”</div>';
+ const mk=Object.keys(byM).sort(),T=mk.reduce((t,k)=>{for(const f in byM[k])t[f]=(t[f]||0)+byM[k][f];return t},{});
+ const cs=Object.keys(byC).sort((a,b)=>byC[b].gross-byC[a].gross);
+ const late=c=>c.la?c.lw/c.la:null,lt=v=>v==null?'':`<span class="${v>0?'o':'n'}">${v>0?'ช้า '+v.toFixed(0):'ก่อน '+(-v).toFixed(0)} วัน</span>`;
+ return `<div class="grid2"><div class="panel"><h3>แยกตามเดือนที่รับ</h3><table><thead><tr>${th(['เดือน','รายการ','ยอดตัดหนี้','หัก ณ ที่จ่าย','รับจริง','เช็ค','เงินโอน','เงินสด'],'g5')}</tr></thead><tbody>${mk.map(k=>{const m=byM[k];return `<tr><td class="l">${thMonth(k)}</td><td class="c">${m.n}</td><td>${fmt(m.gross)}</td><td>${fmt(m.wht)}</td><td><b>${fmt(m.net)}</b></td><td>${fmt(m.chq)}</td><td>${fmt(m.tr)}</td><td>${fmt(m.cash)}</td></tr>`}).join('')}<tr class="gt"><td class="l">รวม</td><td class="c">${T.n}</td><td>${fmt(T.gross)}</td><td>${fmt(T.wht)}</td><td>${fmt(T.net)}</td><td>${fmt(T.chq)}</td><td>${fmt(T.tr)}</td><td>${fmt(T.cash)}</td></tr></tbody></table></div>
+ <div class="panel"><h3>ยอดรับจริงรายเดือน</h3>${colChart(mk.slice(-12).map(k=>({l:thShort(k),v:byM[k].net,c:'var(--acc)',t:thMonth(k)})),180)}</div></div>
+ <div class="panel"><h3>แยกตามลูกค้า <small>พฤติกรรมการชำระ = วันที่รับเงินเทียบวันที่ต้องชำระ ถ่วงน้ำหนักตามยอด</small></h3><table><thead><tr>${th(['รหัสลูกค้า','ชื่อลูกค้า','ครั้ง','บิล','ยอดตัดหนี้','หัก ณ ที่จ่าย','รับจริง','รับล่าสุด','ชำระเฉลี่ย'],'g5')}</tr></thead><tbody>${cs.map(g=>{const c=byC[g];return `<tr><td class="l">${esc(g)}</td><td class="l">${esc(sn(g))}</td><td class="c">${c.n}</td><td class="c">${c.b}</td><td>${fmt(c.gross)}</td><td>${fmt(c.wht)}</td><td><b>${fmt(c.net)}</b></td><td class="c">${fd(Date.parse(c.last))}</td><td class="c">${lt(late(c))}</td></tr>`}).join('')}</tbody></table></div>`}
+
+/* ---- ใบแจ้งยอดลูกค้า ---- */
+let stc='';
+function stmHTML(g){const rs=rows.filter(r=>r.g==g&&r.amt>0.005).sort((a,b)=>(a.date||0)-(b.date||0)),c=cfg[g];let T=0,O=0;
+ const tr=rs.map((r,i)=>{const x=calc(r);T+=r.amt;if(x.d>0)O+=r.amt;return `<tr class="${x.d>0?'ov':''}"><td class="c">${i+1}</td><td class="c">${fd(r.date)}</td><td class="l">${esc(r.ref)}</td><td class="l">${esc(r.lay)}</td><td class="c">${fd(x.due)}</td><td class="c ${x.d>0?'o':''}">${x.d>0?'เกิน '+x.d+' วัน':x.d==0?'ครบกำหนดวันนี้':'อีก '+(-x.d)+' วัน'}</td><td>${fmt(r.amt)}</td></tr>`}).join('');
+ return `<div class="stm"><div class="sh"><div><b>${COMPANY}</b></div><div class="r"><b>ใบแจ้งยอดค้างชำระ</b><br><small>STATEMENT OF ACCOUNT</small></div></div>
+ <table class="si"><tr><td style="width:60%">เรียน <b>${esc(cust[g].name)}</b><br>รหัสลูกค้า ${esc(g)}</td><td>ณ วันที่ <b>${fd(rd)}</b><br>เงื่อนไข ${c.m?'วางบิลสิ้นเดือน เครดิต '+c.cr+' วัน':'ตามวันครบกำหนดในใบแจ้งหนี้'}</td></tr></table>
+ <table class="sb"><thead><tr><th>ลำดับ</th><th>วันที่ส่งสินค้า</th><th>ใบส่งสินค้า</th><th>ใบวางบิล</th><th>วันที่ต้องชำระ</th><th>สถานะ</th><th>ยอดค้างชำระ (บาท)</th></tr></thead><tbody>${tr||'<tr><td colspan="7" class="c">ไม่มียอดค้างชำระ</td></tr>'}</tbody>
+ <tfoot><tr class="gt"><td colspan="6" class="l">รวมยอดค้างชำระทั้งสิ้น (${rs.length} รายการ)</td><td>${fmt0(T)}</td></tr>${O?`<tr><td colspan="6" class="l o">ในจำนวนนี้ เกินกำหนดชำระแล้ว</td><td class="o"><b>${fmt0(O)}</b></td></tr>`:''}</tfoot></table>
+ <p>บริษัทฯ ขอเรียนแจ้งยอดค้างชำระตามรายการข้างต้น ${O?'และขอความกรุณาชำระยอดที่เกินกำหนดแล้ว ':''}หากท่านได้ชำระแล้ว ขออภัยมา ณ ที่นี้ และโปรดแจ้งรายละเอียดการชำระกลับมาเพื่อตรวจสอบ หากยอดไม่ตรงกับบันทึกของท่าน กรุณาติดต่อฝ่ายบัญชีลูกหนี้</p>
+ <div class="sg"><div>ผู้จัดทำ<br><br>............................................<br>ฝ่ายบัญชีลูกหนี้</div><div>ผู้ตรวจสอบ<br><br>............................................<br>&nbsp;</div></div></div>`}
+function renderStm(){const gs=[...new Set(rows.filter(r=>r.amt>0.005).map(r=>r.g))].sort();if(!gs.includes(stc))stc=gs[0]||'';
+ const ovg=gs.filter(g=>rows.some(r=>r.g==g&&r.amt>0.005&&calc(r).d>0));
+ $('#v_stm').innerHTML=`<div class="vh"><h2>ใบแจ้งยอดลูกค้า</h2><span>พิมพ์/บันทึก PDF ส่งลูกค้าเพื่อแจ้งยอดหรือทวงถาม</span></div>
+ <div class="fbar"><select id="stmC" class="inp" style="max-width:420px">${gs.map(g=>`<option value="${esc(g)}"${g==stc?' selected':''}>${esc(g)} ${esc(cust[g].name)}${ovg.includes(g)?' ⚠ เกินกำหนด':''}</option>`).join('')}</select><button class="btn pri" data-p="stm">🖨 พิมพ์ลูกค้ารายนี้</button><button class="btn" data-p="stmAll">🖨 พิมพ์ทุกรายที่เกินกำหนด (${ovg.length} ราย)</button></div>
+ <div class="paper">${stc?stmHTML(stc):'<div class="empty">ไม่มีลูกค้าค้างชำระ</div>'}</div>`}
 
 /* ===== ตัดชำระ ===== */
 const pfd=p=>fd(pd(p.d.split('-').reverse().join('/')));
@@ -448,38 +582,54 @@ function shExec(M){
   {caption:'ประมาณการรับเงินตามเดือนที่ต้องชำระ',head:['เดือนที่ต้องชำระ','จำนวนบิล','ยอดเงิน'],types:['t','i','n'],rows:dueList(M).map(([a,n,v])=>[a,n,r2(v)]),total:['รวม',M.nb,r2(M.GT)]},
   {caption:'ลูกค้าที่มียอดเกินกำหนดสูงสุด 10 ราย',head:['รหัสลูกค้า','ชื่อลูกค้า','เกินกำหนด','ยังไม่ถึงกำหนด','ยอดรวมหนี้'],types:['t','t','n','n','n'],rows:topOv(M,10).map(G=>[G.g,G.nm,r2(G.ov),r2(G.nd),r2(G.T)])}
  ],M.flt)}
+function shPivot(M,title,P,lbl){return mkSheet(title,[{head:['รหัสลูกค้า','ชื่อลูกค้า',...P.keys.map(lbl),'ยอดรวม'],types:['t','t',...P.keys.map(()=>'n'),'n'],
+ rows:P.rows.map(({G,c})=>[G.g,G.nm,...P.keys.map(k=>c[k]?r2(c[k]):''),r2(G.T)]),total:['รวม '+P.rows.length+' ลูกค้า','',...P.keys.map(k=>r2(P.tot[k])),r2(P.GT)]}],M.flt)}
+function shCmp(M){const {L,T}=cmpData(M);return mkSheet('เทียบเครดิตเดิม-ใหม่',[{head:['รหัสลูกค้า','ชื่อลูกค้า','เงื่อนไขใหม่','ยอดหนี้','เกินกำหนด (ตามวันครบกำหนดเดิม)','จำนวนบิล (เดิม)','เกินกำหนด (ตามเงื่อนไขใหม่)','จำนวนบิล (ใหม่)','ผลต่าง','เลื่อนวันครบกำหนดเฉลี่ย (วัน)'],types:['t','t','t','n','n','i','n','i','n','n'],
+ rows:L.map(z=>[z.G.g,z.G.nm,condTxt(z.G),r2(z.G.T),r2(z.ovO),z.nO,r2(z.ovN),z.nN,r2(z.diff),z.sh?r2(z.sh):'']),total:['รวม','','',r2(T.T),r2(T.ovO),T.nO,r2(T.ovN),T.nN,r2(T.ovO-T.ovN),'']}],M.flt)}
+function shCol(){const {byM,byC}=colData(),mk=Object.keys(byM).sort(),cs=Object.keys(byC).sort((a,b)=>byC[b].gross-byC[a].gross);
+ return mkSheet('สรุปรับชำระ',[
+  {caption:'แยกตามเดือนที่รับ',head:['เดือน','รายการ','ยอดตัดหนี้','หัก ณ ที่จ่าย','รับจริง','เช็ค','เงินโอน','เงินสด'],types:['t','i','n','n','n','n','n','n'],rows:mk.map(k=>{const m=byM[k];return [thMonth(k),m.n,r2(m.gross),r2(m.wht),r2(m.net),r2(m.chq),r2(m.tr),r2(m.cash)]})},
+  {caption:'แยกตามลูกค้า',head:['รหัสลูกค้า','ชื่อลูกค้า','ครั้ง','บิล','ยอดตัดหนี้','หัก ณ ที่จ่าย','รับจริง','รับล่าสุด','ชำระเฉลี่ย (+ช้า/−ก่อนกำหนด วัน)'],types:['t','t','i','i','n','n','n','d','n'],rows:cs.map(g=>{const c=byC[g];return [g,(cust[g]||{}).name||'',c.n,c.b,r2(c.gross),r2(c.wht),r2(c.net),xd(Date.parse(c.last)),c.la?r2(c.lw/c.la):'']})}])}
+const XN={dash:'สรุปผู้บริหาร',sum:'สรุปรายลูกค้า',out:'รายบิล',fol:'ติดตามหนี้เกินกำหนด',plan:'แผนเรียกเก็บรายเดือน',inv:'หนี้ตามเดือนส่งสินค้า',cmp:'เทียบเครดิตเดิม-ใหม่',col:'สรุปรับชำระ',pay:'ประวัติรับชำระ'};
 function exportExcel(k){
  if(!M){toast('เลือกไฟล์ CSV ก่อน','bad');return}
  if(!window.XLSX){toast('ยังโหลดตัวสร้าง Excel ไม่เสร็จ (ต้องต่ออินเทอร์เน็ต) ลองใหม่อีกครั้ง','bad');return}
- const wb=XLSX.utils.book_new(),add=(n,ws)=>XLSX.utils.book_append_sheet(wb,ws,n);
- const all=k=='all';
- if(all||k=='dash')add('สรุปผู้บริหาร',shExec(M));
- if(all||k=='sum')add('สรุปรายลูกค้า',shSum(M));
- if(all||k=='out')add('รายบิล',shBills(M));
- if(all||k=='fol')add('ติดตามหนี้เกินกำหนด',shFol(M));
- if(all||k=='pay')add('ประวัติรับชำระ',shPay());
- const nm={all:'',dash:'_สรุปผู้บริหาร',sum:'_สรุปรายลูกค้า',out:'_รายบิล',fol:'_เกินกำหนด',pay:'_รับชำระ'}[k];
- XLSX.writeFile(wb,'รายงานอายุหนี้'+nm+'_'+fd(rd).replace(/\//g,'-')+'.xlsx');toast('ดาวน์โหลด Excel แล้ว')
+ const wb=XLSX.utils.book_new(),mk={dash:()=>shExec(M),sum:()=>shSum(M),out:()=>shBills(M),fol:()=>shFol(M),plan:()=>shPivot(M,XN.plan,pivot(M,planKey),planLbl),inv:()=>shPivot(M,XN.inv,pivot(M,invKey),invLbl),cmp:()=>shCmp(M),col:shCol,pay:shPay};
+ (k=='all'?Object.keys(XN):[k]).forEach(x=>XLSX.utils.book_append_sheet(wb,mk[x](),XN[x]));
+ XLSX.writeFile(wb,'รายงานอายุหนี้'+(k=='all'?'':'_'+XN[k])+'_'+fd(rd).replace(/\//g,'-')+'.xlsx');toast('ดาวน์โหลด Excel แล้ว')
 }
 
 /* ===== PDF (พิมพ์) ===== */
 function printReport(k){
  if(!M){toast('เลือกไฟล์ CSV ก่อน','bad');return}
- const title={dash:'รายงานสรุปอายุหนี้ (ผู้บริหาร)',out:'รายงานอายุหนี้ รายบิล',sum:'รายงานอายุหนี้ สรุปรายลูกค้า',fol:'รายงานติดตามหนี้เกินกำหนด',pay:'รายงานประวัติรับชำระ'}[k];
  const n=new Date(),now=fd(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))+' '+n.toTimeString().slice(0,5);
- let h=`<div class="ph"><div><b>${COMPANY}</b><br>${title}</div><div class="r">ข้อมูล ณ วันที่ <b style="font-size:10pt">${fd(rd)}</b><br>${M.flt&&k!='pay'?esc(M.flt)+'<br>':''}พิมพ์เมื่อ ${now}</div></div>`;
+ let h='',land=['out','sum','pay','plan','inv','cmp','col'].includes(k);
+ if(k=='stm'||k=='stmAll'){
+  const gs=k=='stm'?[stc]:[...new Set(rows.filter(r=>r.amt>0.005&&calc(r).d>0).map(r=>r.g))].sort();
+  if(!gs[0]){toast('ไม่มีลูกค้าที่ต้องพิมพ์','bad');return}
+  h=gs.map(g=>`<div class="pg">${stmHTML(g)}</div>`).join('');
+ }else{
+ const title={dash:'รายงานสรุปอายุหนี้ (ผู้บริหาร)',out:'รายงานอายุหนี้ รายบิล',sum:'รายงานอายุหนี้ สรุปรายลูกค้า',fol:'รายงานติดตามหนี้เกินกำหนด',pay:'รายงานประวัติรับชำระ',plan:'รายงานแผนเรียกเก็บรายเดือน',inv:'รายงานหนี้คงค้างตามเดือนที่ส่งสินค้า',cmp:'รายงานเปรียบเทียบเครดิตเดิม / ใหม่',col:'รายงานสรุปรับชำระ'}[k];
+ const f=['pay','col'].includes(k)?($('#fCust').value&&k=='col'?'ลูกค้า '+$('#fCust').value:''):M.flt;
+ h=`<div class="ph"><div><b>${COMPANY}</b><br>${title}</div><div class="r">ข้อมูล ณ วันที่ <b style="font-size:10pt">${fd(rd)}</b><br>${f?esc(f)+'<br>':''}พิมพ์เมื่อ ${now}</div></div>`;
  if(k=='dash'){
   const cs=M.sum.map(G=>[G.g,sn(G.g),G.nd,G.S[5]+G.S[6],G.S[7]+G.S[8],G.S[9]+G.S[10],G.T]);
-  h+=kpiHTML(M)+`<div class="two"><div class="sec"><h4>อายุหนี้แยกตามช่วง (วัน)</h4>${agingBars(M)}</div><div class="sec"><h4>ประมาณการรับเงินตามเดือนที่ต้องชำระ</h4>${dueHTML(M)}</div></div>
-  <div class="sec"><h4>ลูกค้าที่มียอดเกินกำหนดสูงสุด 10 ราย</h4>${topHTML(M,10)}</div>
+  h+=kpiHTML(M)+`<div class="dg"><div class="sec"><h4>สถานะหนี้</h4>${donutBox(M)}</div><div class="sec"><h4>กลุ่มลูกค้าตามระดับความเสี่ยง</h4>${riskBox(M)}</div>
+  <div class="sec s2"><h4>อายุหนี้แยกตามช่วง (วัน)</h4>${chartAging(M)}</div>
+  <div class="sec"><h4>ยอดที่จะเรียกเก็บตามเดือนที่ต้องชำระ</h4>${chartDue(M)}</div><div class="sec"><h4>รับชำระย้อนหลัง 6 เดือน (ยอดรับจริง)</h4>${chartCol()}</div>
+  <div class="sec s2"><h4>ลูกค้ายอดหนี้สูงสุด 10 ราย ${lgd([['var(--bad)','เกินกำหนด'],['var(--ok)','ยังไม่ถึงกำหนด']])}</h4>${hbars(M.sum.slice(0,10))}</div></div>
   <h4>สรุปรายลูกค้า</h4><table><thead><tr>${th(['รหัส','ชื่อลูกค้า'],'g1')}${th(['ยังไม่ถึงกำหนด'],'g3')}${th(['เกิน 1–15 วัน','เกิน 16–30 วัน','เกิน 30 วัน'],'g4')}${th(['ยอดรวมหนี้'],'g5')}</tr></thead><tbody>${cs.map(c=>`<tr><td class="l">${esc(c[0])}</td><td class="l">${esc(c[1])}</td><td class="n">${fmt(c[2])}</td><td class="o">${fmt(c[3])}</td><td class="o">${fmt(c[4])}</td><td class="o">${fmt(c[5])}</td><td>${fmt(c[6])}</td></tr>`).join('')}<tr class="gt"><td colspan="2" class="l">รวมทั้งสิ้น ${cs.length} ลูกค้า</td><td>${fmt(M.nd)}</td><td>${fmt(M.G[5]+M.G[6])}</td><td>${fmt(M.G[7]+M.G[8])}</td><td>${fmt(M.G[9]+M.G[10])}</td><td>${fmt(M.GT)}</td></tr></tbody></table>`;
  }
  else if(k=='out')h+=billsHTML(M,true);
  else if(k=='sum')h+=`<div class="small">${sumHTML(M)}</div>`;
  else if(k=='fol')h+=folHTML(M);
+ else if(k=='plan')h+=`<div class="small">${pivotHTML(pivot(M,planKey),planLbl,true)}</div>`;
+ else if(k=='inv')h+=`<div class="small">${pivotHTML(pivot(M,invKey),invLbl,false)}</div>`;
+ else if(k=='cmp')h+=cmpHTML(M);
+ else if(k=='col')h+=colHTML();
  else h+=payHistHTML(false);
+ }
  $('#printArea').innerHTML=h;
- const land=k=='out'||k=='sum'||k=='pay';
  $('#pageStyle').textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:9mm 8mm 11mm;@bottom-right{content:"หน้า " counter(page) " / " counter(pages);font:8pt Tahoma;color:#555}}`;
  document.body.classList.add('printing');
  setTimeout(()=>{window.print()},50);
@@ -534,7 +684,7 @@ $('#rdTxt').onchange=e=>{const t=pd(e.target.value);if(t!=null)setRd(t);else{toa
 $('#rdPick').onchange=e=>{if(e.target.value)setRd(Date.parse(e.target.value))};
 $('#fCust').onchange=$('#fOnly').onchange=render;
 let qt;$('#fQ').oninput=()=>{clearTimeout(qt);qt=setTimeout(render,250)};
-$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;$$('#nav [data-v]').forEach(x=>x.classList.toggle('on',x==b));['dash','out','sum','fol','pay','set'].forEach(k=>$('#v_'+k).hidden=k!=view);$('#fbar').style.display=view=='pay'||view=='set'?'none':''};
+$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;$$('#nav [data-v]').forEach(x=>x.classList.toggle('on',x==b));['dash','out','sum','fol','plan','inv','cmp','col','pay','stm','set'].forEach(k=>$('#v_'+k).hidden=k!=view);$('#fbar').style.display=['pay','set','stm'].includes(view)?'none':''};
 document.addEventListener('click',e=>{const d=e.target.closest('[data-dd]');$$('.dd').forEach(x=>{if(!d||x!=d.parentNode)x.classList.remove('open')});if(d)d.parentNode.classList.toggle('open');
  const x=e.target.closest('[data-x]');if(x){$$('.dd').forEach(z=>z.classList.remove('open'));exportExcel(x.dataset.x)}
  const p=e.target.closest('[data-p]');if(p){$$('.dd').forEach(z=>z.classList.remove('open'));printReport(p.dataset.p)}});
@@ -544,6 +694,7 @@ $('#cg').onchange=e=>{const t=e.target;if(t.dataset.g)cfg[t.dataset.g].m=t.check
 $('#cgQ').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('#cg>div[data-q]').forEach(d=>d.hidden=q&&!d.dataset.q.includes(q))};
 const setAll=v=>{if(!rows.length)return;for(const g in cfg)cfg[g].m=v;persist('cfg',cfg);renderSet();render()};
 $('#all1').onclick=()=>setAll(true);$('#all0').onclick=()=>setAll(false);
+$('#v_stm').onchange=e=>{if(e.target.id=='stmC'){stc=e.target.value;renderStm()}};
 $('#v_pay').onchange=e=>{const t=e.target;if(t.id=='payCust'){pc=t.value;renderPay()}else if(t.id=='payAll'){$$('.pk').forEach(c=>c.checked=t.checked);payCalc(true)}else if(t.classList.contains('pk'))payCalc(true)};
 $('#v_pay').oninput=e=>{if(e.target.id=='payW')payCalc(true);if(e.target.id=='payN')payCalc(false)};
 $('#v_pay').onclick=e=>{const t=e.target;
