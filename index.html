@@ -154,6 +154,8 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
 .side .src{border-top-color:rgba(255,255,255,.12);color:#8b97ab}
 .side [data-v=dash]{--c:#60a5fa}.side [data-v=out]{--c:#22d3ee}.side [data-v=sum]{--c:#a78bfa}.side [data-v=fol]{--c:#f87171}.side [data-v=plan]{--c:#fb923c}.side [data-v=inv]{--c:#facc15}.side [data-v=cmp]{--c:#2dd4bf}.side [data-v=col]{--c:#4ade80}.side [data-v=pay]{--c:#f472b6}.side [data-v=stm]{--c:#818cf8}.side [data-v=set]{--c:#94a3b8}
 @media (prefers-color-scheme:dark){:root{--bg:#12151a}.side{background:#0d1016}}
+.remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.dsrc{font-size:11px;color:var(--mut);max-width:260px;line-height:1.25}
 /* พิมพ์ / PDF */
 #printArea{display:none}
 @media print{
@@ -194,8 +196,9 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
 <header class="top">
  <svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#c2410c"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M16 10v6.2l4 2.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
  <div class="ttl"><b>รายงานอายุหนี้</b><small>เครดิตเทอมใหม่ · วางบิลรอบสิ้นเดือน</small></div>
- <label class="btn pri" title="ไฟล์ PCRAGING3.CSV จาก AutoFlight">📂 เลือกไฟล์ CSV<input id="file" type="file" accept=".csv,.CSV,text/csv" hidden></label>
+ <label class="btn pri" title="ส่งออกรายงาน PCRAGING3.CSV จาก AutoFlight แล้วเลือกไฟล์นั้น">📂 นำเข้า PCRAGING3.CSV<input id="file" type="file" accept=".csv,.CSV,text/csv" hidden></label>
  <span class="dt">ณ วันที่ <input id="rdTxt" class="inp" placeholder="วว/ดด/ปปปป" title="พิมพ์วันที่ (พ.ศ.) หรือกดปฏิทิน"><span class="cal btn" title="เลือกจากปฏิทิน">📅<input id="rdPick" type="date"></span></span>
+ <span class="dsrc" id="dsrc"></span>
  <span class="sp"></span>
  <span id="sync" class="pill">ยังไม่เชื่อม Sheets</span>
  <button class="btn" id="btnPull" title="โหลดข้อมูลล่าสุดจาก Google Sheets">⟳ โหลดจาก Sheets</button>
@@ -231,6 +234,7 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
   <div class="src" id="src">ยังไม่มีข้อมูล</div>
  </nav>
  <main style="--vc:#2563eb">
+  <div id="remind" class="remind" hidden><span>⚠ <b>ยังไม่ได้บันทึกขึ้น Google Sheets</b> — ข้อมูลที่นำเข้า/แก้ไขอยู่ในเครื่องนี้เท่านั้น เครื่องอื่นจะยังเห็นข้อมูลเก่า</span><button class="btn pri sm" id="btnSave2">☁ บันทึกขึ้น Sheets ตอนนี้</button></div>
   <div class="fbar" id="fbar">
    <select id="fCust" class="inp" style="max-width:340px"><option value="">ทุกลูกค้า</option></select>
    <input id="fQ" class="inp" placeholder="🔍 ค้นหา ลูกค้า / ใบส่งสินค้า / ใบวางบิล" style="width:260px">
@@ -304,6 +308,7 @@ function syncPill(){const p=$('#sync');
  else if(dirty){p.className='pill warn';p.textContent='● มีการแก้ไขที่ยังไม่บันทึกขึ้น Sheets';}
  else if(synced){p.className='pill ok';p.textContent='✓ ตรงกับ Sheets';}
  else{p.className='pill';p.textContent='เชื่อม Sheets แล้ว';}
+ $('#remind').hidden=!(apiUrl()&&dirty&&rows.length);
  const on=!!apiUrl();$('#btnPull').hidden=!on;$('#btnSave').hidden=!on;$('#btnOut').hidden=!on}
 
 const cqv=r=>cfg[r.g]&&cfg[r.g].s?r.amt:(chq[r.ref]||0);
@@ -379,7 +384,7 @@ function compute(){
 }
 
 /* ===== แสดงผล ===== */
-const dropHTML=()=>`<label class="drop" style="display:block;cursor:pointer"><b>ลากไฟล์ PCRAGING3.CSV มาวางตรงนี้</b>หรือคลิกเพื่อเลือกไฟล์ (ส่งออกจาก AutoFlight)${apiUrl()?'<br><br>หรือกด “⟳ โหลดจาก Sheets” เพื่อดึงข้อมูลที่บันทึกไว้':''}<input type="file" accept=".csv,.CSV,text/csv" hidden data-file></label>`;
+const dropHTML=()=>`<label class="drop" style="display:block;cursor:pointer"><b>ลากไฟล์ PCRAGING3.CSV มาวางตรงนี้</b>หรือคลิกเพื่อเลือกไฟล์ (ส่งออกรายงาน PCRAGING3 จาก AutoFlight)${apiUrl()?'<br><br>หรือกด “⟳ โหลดจาก Sheets” เพื่อดึงข้อมูลที่บันทึกไว้':''}<input type="file" accept=".csv,.CSV,text/csv" hidden data-file></label>`;
 function render(){
  if(!rows.length){['dash','out','sum','fol','plan','inv','cmp','col','stm'].forEach(k=>$('#v_'+k).innerHTML=dropHTML());$('#v_pay').innerHTML=dropHTML();['cOut','cSum','cFol','cPay'].forEach(k=>$('#'+k).textContent='');$('#src').textContent='ยังไม่มีข้อมูล';M=null;return}
  M=compute();
@@ -394,6 +399,7 @@ function render(){
  $('#v_col').innerHTML=hd('col')+colHTML();
  renderPay();renderStm();
  $('#cOut').textContent=M.nb;$('#cSum').textContent=M.groups.length;$('#cFol').textContent=M.fo.length||'';$('#cPay').textContent=pay.length||'';
+ $('#dsrc').innerHTML='ข้อมูลจาก<br><b>'+esc(srcInfo||'Google Sheets')+'</b>';syncPill();
  $('#src').innerHTML=esc(srcInfo||'ข้อมูลจากไฟล์ CSV')+'<br>'+rows.length+' บิล · '+Object.keys(cust).length+' ลูกค้า';
 }
 const th=(a,c)=>a.map(x=>`<th class="${c}">${x}</th>`).join('');
@@ -699,7 +705,7 @@ async function save(){
  b.disabled=false;b.textContent='☁ บันทึก';syncPill()}
 
 /* ===== เหตุการณ์ ===== */
-function openFile(fl){if(!fl)return;fl.arrayBuffer().then(buf=>{const t=new TextDecoder('windows-874').decode(buf);if(loadText(t)){srcInfo=fl.name+' (นำเข้า '+fd(todayUTC())+')';ls('src',srcInfo);touch();render();toast('นำเข้า '+fl.name+' แล้ว · '+rows.length+' บิล')}})}
+function openFile(fl){if(!fl)return;fl.arrayBuffer().then(buf=>{const t=new TextDecoder('windows-874').decode(buf);if(loadText(t)){const n=new Date();srcInfo=fl.name+' · นำเข้า '+fd(todayUTC())+' '+n.toTimeString().slice(0,5);if(!/pcraging3/i.test(fl.name))toast('ชื่อไฟล์ไม่ใช่ PCRAGING3.CSV — ตรวจว่าเลือกไฟล์ถูกหรือไม่','bad');ls('src',srcInfo);touch();render();toast('นำเข้า '+fl.name+' แล้ว · '+rows.length+' บิล'+(apiUrl()?' — อย่าลืมกด ☁ บันทึกขึ้น Sheets':''))}})}
 $('#file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 document.addEventListener('change',e=>{if(e.target.matches('[data-file]')){openFile(e.target.files[0]);e.target.value=''}});
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();document.body.classList.add('drag')}));
@@ -729,7 +735,7 @@ $('#v_pay').onclick=e=>{const t=e.target;
   const items={};ck.forEach(c=>items[c.dataset.a]=r2(+c.dataset.v));
   pay.push({id:Date.now(),d,m,no,g:pc,items,gross:r2(psum()),wht:+$('#payW').value||0,net:+$('#payN').value||0,note:$('#payNote').value.trim()});
   persist('pay',pay);render();toast('บันทึกรับชำระแล้ว '+ck.length+' บิล')}};
-$('#btnPull').onclick=()=>pull(true);$('#btnSave').onclick=save;$('#btnOut').onclick=lock;
+$('#btnPull').onclick=()=>pull(true);$('#btnSave2').onclick=save;$('#btnSave').onclick=save;$('#btnOut').onclick=lock;
 $('#pwBtn').onclick=doLogin;$('#pw').onkeydown=e=>{if(e.key=='Enter')doLogin()};
 $('#apiUrl').value=apiUrl();
 $('#apiSave').onclick=()=>{const u=$('#apiUrl').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec','bad');return}ls('api',u||null);synced=false;syncPill();toast(u?'บันทึกลิงก์แล้ว':'ยกเลิกการเชื่อม Sheets');if(u)lock()};
