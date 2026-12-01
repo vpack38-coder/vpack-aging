@@ -124,11 +124,12 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
 @media(max-width:1250px){.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.dg{grid-template-columns:1fr}.dg .s2{grid-column:auto}}
 /* ใบแจ้งยอด */
-.paper{background:#fff;color:#1d2430;max-width:840px;padding:28px 34px;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.papers .pg{background:#fff;margin-bottom:14px;min-height:1100px;color:#1d2430;max-width:820px;padding:30px 36px;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .stm{--line:#c9ced6;--ov:#fff1ef;--sub:#eef1f5;--bad:#b42318;--mut:#555;--fg:#000}
 .stm .sh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}.stm .sh b{font-size:15px}.stm .sh .r{text-align:right}
 .stm table{width:100%;min-width:0}.stm .si td{border:0;text-align:left;vertical-align:top;height:auto;padding:2px 0;white-space:normal}
 .stm .sb{margin:10px 0}.stm .sb th{position:static;background:#eef1f5}.stm p{font-size:12px;line-height:1.6}
+.stm .ps{margin:6px 0 10px;width:auto}.stm .ps th,.stm .ps td{position:static;text-align:center;font-size:11px;padding:3px 8px;white-space:nowrap}.stm .ps th{background:#eef1f5}.stm .ps .pst{background:#eef1f5}
 .stm .sg{display:flex;justify-content:space-around;text-align:center;margin-top:34px;font-size:12px}
 
 /* สีเมนูแต่ละรายการ */
@@ -523,19 +524,33 @@ function colHTML(){const {P,byM,byC}=colData();if(!P.length)return '<div class="
 
 /* ---- ใบแจ้งยอดลูกค้า ---- */
 let stc='';
-function stmHTML(g){const rs=rows.filter(r=>r.g==g&&r.amt>0.005).sort((a,b)=>(a.date||0)-(b.date||0)),c=cfg[g];let T=0,O=0;
- const tr=rs.map((r,i)=>{const x=calc(r);T+=r.amt;if(x.d>0)O+=r.amt;return `<tr class="${x.d>0?'ov':''}"><td class="c">${i+1}</td><td class="c">${fd(r.date)}</td><td class="l">${esc(r.ref)}</td><td class="l">${esc(r.lay)}</td><td class="c">${fd(x.due)}</td><td class="c ${x.d>0?'o':''}">${x.d>0?'เกิน '+x.d+' วัน':x.d==0?'ครบกำหนดวันนี้':'อีก '+(-x.d)+' วัน'}</td><td>${fmt(r.amt)}</td></tr>`}).join('');
- return `<div class="stm"><div class="sh"><div><b>${COMPANY}</b></div><div class="r"><b>ใบแจ้งยอดค้างชำระ</b><br><small>STATEMENT OF ACCOUNT</small></div></div>
+let stmOv=!!ls('stmOv');
+const STM_N=36,STM_L=20; // จำนวนแถวต่อหน้า (หน้าทั่วไป / หน้าสุดท้ายที่มีข้อความและลายเซ็น)
+function stmRows(g){return rows.filter(r=>r.g==g&&r.amt>0.005).map(r=>({r,x:calc(r)})).filter(o=>!stmOv||o.x.d>0).sort((a,b)=>(a.r.date||0)-(b.r.date||0))}
+function stmHTML(g){
+ const it=stmRows(g),c=cfg[g],T=it.reduce((s,o)=>s+o.r.amt,0),O=it.filter(o=>o.x.d>0).reduce((s,o)=>s+o.r.amt,0);
+ const pages=[];let rem=it.slice();
+ while(rem.length>STM_L){const n=rem.length>STM_N?STM_N:Math.max(rem.length-STM_L,Math.ceil(rem.length/2));pages.push(rem.slice(0,n));rem=rem.slice(n)}
+ pages.push(rem);
+ const P=pages.length,title=stmOv?'ใบแจ้งยอดค้างชำระที่เกินกำหนด':'ใบแจ้งยอดค้างชำระ';let no=0;
+ const pt=pages.map(pg=>pg.reduce((s,o)=>s+o.r.amt,0));
+ return pages.map((pg,pi)=>{const last=pi==P-1;
+  const tr=pg.map(({r,x})=>{no++;return `<tr class="${x.d>0?'ov':''}"><td class="c">${no}</td><td class="c">${fd(r.date)}</td><td class="l">${esc(r.ref)}</td><td class="l">${esc(r.lay)}</td><td class="c">${fd(x.due)}</td><td class="c ${x.d>0?'o':''}">${x.d>0?'เกิน '+x.d+' วัน':x.d==0?'ครบกำหนดวันนี้':'อีก '+(-x.d)+' วัน'}</td><td>${fmt(r.amt)}</td></tr>`}).join('');
+  return `<div class="pg"><div class="stm"><div class="sh"><div><b>${COMPANY}</b></div><div class="r"><b>${title}</b><br><small>STATEMENT OF ACCOUNT · หน้า ${pi+1} / ${P}</small></div></div>
  <table class="si"><tr><td style="width:60%">เรียน <b>${esc(cust[g].name)}</b><br>รหัสลูกค้า ${esc(g)}</td><td>ณ วันที่ <b>${fd(rd)}</b><br>เงื่อนไข ${c.m?'วางบิลสิ้นเดือน เครดิต '+c.cr+' วัน':'ตามวันครบกำหนดในใบแจ้งหนี้'}</td></tr></table>
- <table class="sb"><thead><tr><th>ลำดับ</th><th>วันที่ส่งสินค้า</th><th>ใบส่งสินค้า</th><th>ใบวางบิล</th><th>วันที่ต้องชำระ</th><th>สถานะ</th><th>ยอดค้างชำระ (บาท)</th></tr></thead><tbody>${tr||'<tr><td colspan="7" class="c">ไม่มียอดค้างชำระ</td></tr>'}</tbody>
- <tfoot><tr class="gt"><td colspan="6" class="l">รวมยอดค้างชำระทั้งสิ้น (${rs.length} รายการ)</td><td>${fmt0(T)}</td></tr>${O?`<tr><td colspan="6" class="l o">ในจำนวนนี้ เกินกำหนดชำระแล้ว</td><td class="o"><b>${fmt0(O)}</b></td></tr>`:''}</tfoot></table>
- <p>บริษัทฯ ขอเรียนแจ้งยอดค้างชำระตามรายการข้างต้น ${O?'และขอความกรุณาชำระยอดที่เกินกำหนดแล้ว ':''}หากท่านได้ชำระแล้ว ขออภัยมา ณ ที่นี้ และโปรดแจ้งรายละเอียดการชำระกลับมาเพื่อตรวจสอบ หากยอดไม่ตรงกับบันทึกของท่าน กรุณาติดต่อฝ่ายบัญชีลูกหนี้</p>
- <div class="sg"><div>ผู้จัดทำ<br><br>............................................<br>ฝ่ายบัญชีลูกหนี้</div><div>ผู้ตรวจสอบ<br><br>............................................<br>&nbsp;</div></div></div>`}
+ <table class="sb"><thead><tr><th>ลำดับ</th><th>วันที่ส่งสินค้า</th><th>ใบส่งสินค้า</th><th>ใบวางบิล</th><th>วันที่ต้องชำระ</th><th>สถานะ</th><th>ยอดค้างชำระ (บาท)</th></tr></thead><tbody>${tr||`<tr><td colspan="7" class="c">${stmOv?'ไม่มียอดที่เกินกำหนด':'ไม่มียอดค้างชำระ'}</td></tr>`}</tbody>
+ <tfoot>${P>1?`<tr class="st"><td colspan="6" class="l">รวมหน้านี้ (${pg.length} รายการ)</td><td>${fmt0(pt[pi])}</td></tr>`:''}${last?`<tr class="gt"><td colspan="6" class="l">รวม${stmOv?'ยอดที่เกินกำหนด':'ยอดค้างชำระ'}ทั้งสิ้น ${P>1?'(ทุกหน้า) ':''}(${it.length} รายการ)</td><td>${fmt0(T)}</td></tr>${!stmOv&&O?`<tr><td colspan="6" class="l o">ในจำนวนนี้ เกินกำหนดชำระแล้ว</td><td class="o"><b>${fmt0(O)}</b></td></tr>`:''}`:`<tr><td colspan="7" class="c" style="color:#555">— ยอดต่อหน้าถัดไป —</td></tr>`}</tfoot></table>
+ ${last?`${P>1?`<table class="ps"><tr><th>สรุปยอดแต่ละหน้า</th>${pt.map((v,i)=>`<td>หน้า ${i+1}<br><b>${fmt0(v)}</b></td>`).join('')}<td class="pst">รวมทุกหน้า<br><b>${fmt0(T)}</b></td></tr></table>`:''}
+ <p>บริษัทฯ ขอเรียนแจ้ง${stmOv?'ยอดที่เกินกำหนดชำระ':'ยอดค้างชำระ'}ตามรายการข้างต้น ${O?'และขอความกรุณาชำระยอดที่เกินกำหนดแล้ว ':''}หากท่านได้ชำระแล้ว ขออภัยมา ณ ที่นี้ และโปรดแจ้งรายละเอียดการชำระกลับมาเพื่อตรวจสอบ หากยอดไม่ตรงกับบันทึกของท่าน กรุณาติดต่อฝ่ายบัญชีลูกหนี้</p>
+ <div class="sg"><div>ผู้จัดทำ<br><br>............................................<br>ฝ่ายบัญชีลูกหนี้</div><div>ผู้ตรวจสอบ<br><br>............................................<br>&nbsp;</div></div>`:''}</div></div>`}).join('');
+}
 function renderStm(){const gs=[...new Set(rows.filter(r=>r.amt>0.005).map(r=>r.g))].sort();if(!gs.includes(stc))stc=gs[0]||'';
  const ovg=gs.filter(g=>rows.some(r=>r.g==g&&r.amt>0.005&&calc(r).d>0));
- $('#v_stm').innerHTML=`<div class="vh"><h2>ใบแจ้งยอดลูกค้า</h2><span>พิมพ์/บันทึก PDF ส่งลูกค้าเพื่อแจ้งยอดหรือทวงถาม</span></div>
- <div class="fbar"><select id="stmC" class="inp" style="max-width:420px">${gs.map(g=>`<option value="${esc(g)}"${g==stc?' selected':''}>${esc(g)} ${esc(cust[g].name)}${ovg.includes(g)?' ⚠ เกินกำหนด':''}</option>`).join('')}</select><button class="btn pri" data-p="stm">🖨 พิมพ์ลูกค้ารายนี้</button><button class="btn" data-p="stmAll">🖨 พิมพ์ทุกรายที่เกินกำหนด (${ovg.length} ราย)</button></div>
- <div class="paper">${stc?stmHTML(stc):'<div class="empty">ไม่มีลูกค้าค้างชำระ</div>'}</div>`}
+ $('#v_stm').innerHTML=`<div class="vh"><h2>ใบแจ้งยอดลูกค้า</h2><span>พิมพ์/บันทึก PDF ส่งลูกค้าเพื่อแจ้งยอดหรือทวงถาม · หัวกระดาษและยอดรวมออกทุกหน้า</span></div>
+ <div class="fbar"><select id="stmC" class="inp" style="max-width:420px">${gs.map(g=>`<option value="${esc(g)}"${g==stc?' selected':''}>${esc(g)} ${esc(cust[g].name)}${ovg.includes(g)?' ⚠ เกินกำหนด':''}</option>`).join('')}</select>
+ <label><input type="checkbox" id="stmOv"${stmOv?' checked':''}> เฉพาะบิลที่เกินกำหนด</label>
+ <button class="btn pri" data-p="stm">🖨 พิมพ์ลูกค้ารายนี้</button><button class="btn" data-p="stmAll">🖨 พิมพ์ทุกรายที่เกินกำหนด (${ovg.length} ราย)</button></div>
+ <div class="papers">${stc?stmHTML(stc):'<div class="empty">ไม่มีลูกค้าค้างชำระ</div>'}</div>`}
 
 /* ===== ตัดชำระ ===== */
 const pfd=p=>fd(pd(p.d.split('-').reverse().join('/')));
@@ -645,7 +660,7 @@ function printReport(k){
  if(k=='stm'||k=='stmAll'){
   const gs=k=='stm'?[stc]:[...new Set(rows.filter(r=>r.amt>0.005&&calc(r).d>0).map(r=>r.g))].sort();
   if(!gs[0]){toast('ไม่มีลูกค้าที่ต้องพิมพ์','bad');return}
-  h=gs.map(g=>`<div class="pg">${stmHTML(g)}</div>`).join('');
+  h=gs.map(g=>stmHTML(g)).join('');
  }else{
  const title={dash:'รายงานสรุปอายุหนี้ (ผู้บริหาร)',out:'รายงานอายุหนี้ รายบิล',sum:'รายงานอายุหนี้ สรุปรายลูกค้า',fol:'รายงานติดตามหนี้เกินกำหนด',pay:'รายงานประวัติรับชำระ',plan:'รายงานแผนเรียกเก็บรายเดือน',inv:'รายงานหนี้คงค้างตามเดือนที่ส่งสินค้า',cmp:'รายงานเปรียบเทียบเครดิตเดิม / ใหม่',col:'รายงานสรุปรับชำระ'}[k];
  const f=['pay','col'].includes(k)?($('#fCust').value&&k=='col'?'ลูกค้า '+$('#fCust').value:''):M.flt;
@@ -668,7 +683,7 @@ function printReport(k){
  else h+=payHistHTML(false);
  }
  $('#printArea').innerHTML=h;
- $('#pageStyle').textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:9mm 8mm 11mm;@bottom-right{content:"หน้า " counter(page) " / " counter(pages);font:8pt Tahoma;color:#555}}`;
+ $('#pageStyle').textContent=k.startsWith('stm')?'@page{size:A4 portrait;margin:12mm 12mm}':`@page{size:A4 ${land?'landscape':'portrait'};margin:9mm 8mm 11mm;@bottom-right{content:"หน้า " counter(page) " / " counter(pages);font:8pt Tahoma;color:#555}}`;
  document.body.classList.add('printing');
  setTimeout(()=>{window.print()},50);
 }
@@ -736,7 +751,7 @@ $('#cg').onchange=e=>{const t=e.target;if(t.dataset.g)cfg[t.dataset.g].m=t.check
 $('#cgQ').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('#cg>div[data-q]').forEach(d=>d.hidden=q&&!d.dataset.q.includes(q))};
 const setAll=v=>{if(!rows.length)return;for(const g in cfg)cfg[g].m=v;persist('cfg',cfg);renderSet();render()};
 $('#all1').onclick=()=>setAll(true);$('#all0').onclick=()=>setAll(false);
-$('#v_stm').onchange=e=>{if(e.target.id=='stmC'){stc=e.target.value;renderStm()}};
+$('#v_stm').onchange=e=>{if(e.target.id=='stmC'){stc=e.target.value;renderStm()}if(e.target.id=='stmOv'){stmOv=e.target.checked;ls('stmOv',stmOv);renderStm()}};
 $('#v_pay').onchange=e=>{const t=e.target;if(t.id=='payCust'){pc=t.value;renderPay()}else if(t.id=='payAll'){$$('.pk').forEach(c=>c.checked=t.checked);payCalc(true)}else if(t.classList.contains('pk'))payCalc(true)};
 $('#v_pay').oninput=e=>{if(e.target.id=='payW')payCalc(true);if(e.target.id=='payN')payCalc(false)};
 $('#v_pay').onclick=e=>{const t=e.target;
