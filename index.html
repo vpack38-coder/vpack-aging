@@ -234,7 +234,7 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
   <div class="src" id="src">ยังไม่มีข้อมูล</div>
  </nav>
  <main style="--vc:#2563eb">
-  <div id="remind" class="remind" hidden><span>⚠ <b>ยังไม่ได้บันทึกขึ้น Google Sheets</b> — ข้อมูลที่นำเข้า/แก้ไขอยู่ในเครื่องนี้เท่านั้น เครื่องอื่นจะยังเห็นข้อมูลเก่า</span><button class="btn pri sm" id="btnSave2">☁ บันทึกขึ้น Sheets ตอนนี้</button></div>
+  <div id="remind" class="remind" hidden><span id="remindTxt"></span><span style="display:flex;gap:6px"><button class="btn pri sm" id="btnSave2">☁ บันทึกข้อมูลเครื่องนี้ขึ้น Sheets</button><button class="btn sm" id="btnPull2">⟳ ใช้ข้อมูลบน Sheets แทน</button></span></div>
   <div class="fbar" id="fbar">
    <select id="fCust" class="inp" style="max-width:340px"><option value="">ทุกลูกค้า</option></select>
    <input id="fQ" class="inp" placeholder="🔍 ค้นหา ลูกค้า / ใบส่งสินค้า / ใบวางบิล" style="width:260px">
@@ -272,7 +272,7 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
 
 <script>
 /* ===== ตั้งค่า ===== */
-const API_DEFAULT=''; // วางลิงก์เว็บแอป Apps Script (/exec) ตรงนี้ได้เลย หรือใส่ในหน้า “ตั้งค่า”
+const API_DEFAULT='https://script.google.com/macros/s/AKfycbxetimRJ3YOeT3r2wByCqcATKmcdBqMx10yxbN_1GzIOxGeeWZY6ZlOkZ4hrxxn0ls/exec'; // วางลิงก์เว็บแอป Apps Script (/exec) ตรงนี้ได้เลย หรือใส่ในหน้า “ตั้งค่า”
 const COMPANY='บริษัท วี แพค การพิมพ์และบรรจุภัณฑ์ จำกัด';
 
 /* ===== ตัวช่วย ===== */
@@ -299,16 +299,19 @@ function toast(msg,cls){const d=document.createElement('div');d.textContent=msg;
 /* ===== สถานะ ===== */
 let rows=[],cust={},cfg={},chq={},cutm={},pay=ls('pay')||[],rd=null,csvText='',srcInfo=ls('src')||'',view='dash',M=null,pc='';
 let TK='';try{TK=sessionStorage.getItem(P+'tk')||''}catch(e){}
-let synced=false,dirty=!!ls('dirty');
+let synced=false,dirty=!!ls('dirty'),srvAt=ls('srvAt')||0,lastErr='';
+const ft=ms=>{const d=new Date(ms);return fd(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))+' '+d.toTimeString().slice(0,5)};
 const apiUrl=()=>(ls('api')||API_DEFAULT||'').trim();
-function touch(){dirty=true;ls('dirty',1);syncPill()}
+function touch(){dirty=true;ls('dirty',1);ls('dirtyAt',Date.now());syncPill()}
 function persist(k,v){ls(k,v);touch()}
 function syncPill(){const p=$('#sync');
  if(!apiUrl()){p.className='pill';p.textContent='เก็บในเครื่องนี้ (ไม่ได้เชื่อม Sheets)';}
- else if(dirty){p.className='pill warn';p.textContent='● มีการแก้ไขที่ยังไม่บันทึกขึ้น Sheets';}
- else if(synced){p.className='pill ok';p.textContent='✓ ตรงกับ Sheets';}
+ else if(lastErr){p.className='pill warn';p.textContent='✕ บันทึกไม่สำเร็จ: '+lastErr;}
+ else if(dirty){p.className='pill warn';p.textContent='● ยังไม่ได้บันทึกขึ้น Sheets';}
+ else if(synced){p.className='pill ok';p.textContent='✓ ตรงกับ Sheets'+(srvAt?' · บันทึกล่าสุด '+ft(srvAt):'');}
  else{p.className='pill';p.textContent='เชื่อม Sheets แล้ว';}
  $('#remind').hidden=!(apiUrl()&&dirty&&rows.length);
+ if(!$('#remind').hidden){const la=ls('dirtyAt');$('#remindTxt').innerHTML='⚠ <b>ข้อมูลในเครื่องนี้ยังไม่ได้บันทึกขึ้น Google Sheets</b>'+(la?' (นำเข้า/แก้ไขเมื่อ '+ft(la)+')':'')+(srvAt?' · Sheets บันทึกล่าสุด '+ft(srvAt):'')+(lastErr?'<br>ครั้งล่าสุดส่งไม่สำเร็จ: '+esc(lastErr):'')}
  const on=!!apiUrl();$('#btnPull').hidden=!on;$('#btnSave').hidden=!on;$('#btnOut').hidden=!on}
 
 const cqv=r=>cfg[r.g]&&cfg[r.g].s?r.amt:(chq[r.ref]||0);
@@ -677,13 +680,17 @@ async function doLogin(){const b=$('#pwBtn'),p=$('#pw').value;if(!p)return;b.dis
  catch(e){$('#pwErr').textContent='เชื่อมต่อไม่สำเร็จ ตรวจลิงก์ Apps Script / อินเทอร์เน็ต'}
  b.disabled=false;b.textContent='เข้าสู่ระบบ'}
 async function pull(manual){
- if(dirty&&(!manual||!confirm('ในเครื่องนี้มีข้อมูลที่ยังไม่ได้บันทึกขึ้น Sheets การโหลดจาก Sheets จะทับข้อมูลนั้น ต้องการโหลดหรือไม่?'))){if(!manual)toast('เครื่องนี้มีข้อมูลที่ยังไม่บันทึกขึ้น Sheets — ยังไม่ได้โหลดทับ');return}
  const b=$('#btnPull');b.disabled=true;
- try{const j=await api('load');if(!j.ok)throw new Error(j.error);const S=j.state;
+ try{const j=await api('load');if(!j.ok)throw new Error(j.error);const S=j.state,sa=(S&&S.savedAt)||0,la=ls('dirtyAt')||0;
+  if(dirty&&S){
+   if(sa&&sa>la){ /* Sheets ใหม่กว่าที่แก้ในเครื่อง → ใช้ของ Sheets */ if(manual&&!confirm('ข้อมูลบน Sheets (บันทึก '+ft(sa)+') ใหม่กว่าข้อมูลในเครื่องนี้'+(la?' (แก้ไข '+ft(la)+')':'')+' — โหลดจาก Sheets ทับหรือไม่?'))throw 0}
+   else if(!manual){srvAt=sa||srvAt;toast('เครื่องนี้มีข้อมูลที่ยังไม่บันทึกขึ้น Sheets — เลือกที่แถบสีส้มด้านบนว่าจะบันทึก หรือใช้ข้อมูลบน Sheets');throw 0}
+   else if(!confirm('เครื่องนี้มีข้อมูลที่ยังไม่บันทึกขึ้น Sheets'+(la?' (แก้ไข '+ft(la)+')':'')+(sa?' · Sheets บันทึกล่าสุด '+ft(sa):'')+'\nโหลดจาก Sheets จะทับข้อมูลในเครื่องนี้ ต้องการโหลดหรือไม่?'))throw 0;
+  }
   if(S){if(S.cfg)ls('cfg',S.cfg);ls('chq',S.chq||{});ls('cut',S.cut||{});pay=S.pay||[];ls('pay',pay);
-   if(S.csv&&loadText(S.csv)){srcInfo=S.src||'ข้อมูลจาก Google Sheets';ls('src',srcInfo);if(S.rd!=null)setRd(S.rd,true)}}
-  dirty=false;ls('dirty',null);synced=true;render();toast(S?'โหลดข้อมูลล่าสุดจาก Sheets แล้ว':'ยังไม่มีข้อมูลบน Sheets')}
- catch(e){if(String(e.message)!='AUTH')toast('โหลดไม่สำเร็จ: '+e.message,'bad')}
+   if(S.csv&&loadText(S.csv)){srcInfo=S.src||'Google Sheets';ls('src',srcInfo);if(S.rd!=null)setRd(S.rd,true)}}
+  srvAt=sa;ls('srvAt',sa);dirty=false;ls('dirty',null);ls('dirtyAt',null);lastErr='';synced=true;render();toast(S?'โหลดข้อมูลล่าสุดจาก Sheets แล้ว'+(sa?' (บันทึก '+ft(sa)+')':''):'ยังไม่มีข้อมูลบน Sheets')}
+ catch(e){if(e&&String(e.message)!='AUTH')toast('โหลดไม่สำเร็จ: '+e.message,'bad')}
  b.disabled=false;syncPill()}
 function legacyBills(){ // ตารางแบบเดิมสำหรับชีต “รายบิล …” บน Google Sheets
  const out=[['ลูกค้า','วันที่ส่งสินค้า','วันครบกำหนดเดิม','ใบส่งสินค้า','ใบวางบิล','วันวางบิลใหม่','เครดิต','วันที่ต้องชำระ','จำนวนวัน',...BK,'ยอดรวมหนี้','รวมยอดเดือน','ยอดแบ่งเช็คชำระ','ชื่อลูกค้า']];
@@ -697,11 +704,11 @@ async function save(){
  try{const keep=[$('#fCust').value,$('#fOnly').checked,$('#fQ').value];$('#fCust').value='';$('#fOnly').checked=false;$('#fQ').value='';M=compute();
   const data={rd:fd(rd).replace(/\//g,'-'),bills:legacyBills(),summary:[['ลูกค้า','ชื่อลูกค้า','เงื่อนไข',...BK,'ยอดรวมหนี้','ยอดแบ่งเช็ค','คงเหลือ'],...M.sum.map(G=>[G.g,G.nm,condTxt(G),...G.S.map(r2),r2(G.T),r2(G.C),r2(G.T-G.C)]),['รวมทั้งสิ้น','','',...M.G.map(r2),r2(M.GT),r2(M.GC),r2(M.GT-M.GC)]],
    pay:[['วันที่รับ','ลูกค้า','วิธีชำระ','เลขที่เช็ค/อ้างอิง','ใบส่งสินค้า','ยอดตัดหนี้','หัก ณ ที่จ่าย','รับจริง','ส่วนต่าง','หมายเหตุ'],...pay.map(p=>[pfd(p),p.g,p.m,p.no,Object.keys(p.items).join(', '),p.gross,p.wht,p.net,r2(p.gross-p.wht-p.net),p.note])],
-   state:{cfg,cut:cutm,chq,pay,rd,csv:csvText,src:srcInfo}};
+   state:{cfg,cut:cutm,chq,pay,rd,csv:csvText,src:srcInfo,savedAt:Date.now()}};
   [$('#fCust').value,$('#fOnly').checked,$('#fQ').value]=keep;M=compute();
   const j=await api('save',{data});
-  if(j&&j.ok){dirty=false;ls('dirty',null);synced=true;toast('บันทึกขึ้น Google Sheets แล้ว')}else toast('ส่งไม่สำเร็จ: '+((j&&j.error)||''),'bad')}
- catch(e){if(String(e.message)=='AUTH')toast('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่ (ข้อมูลที่คีย์ยังอยู่ในเครื่อง)','bad');else toast('ส่งไม่สำเร็จ: '+e.message,'bad')}
+  if(j&&j.ok){dirty=false;ls('dirty',null);ls('dirtyAt',null);srvAt=data.state.savedAt;ls('srvAt',srvAt);lastErr='';synced=true;toast('บันทึกขึ้น Google Sheets แล้ว')}else{lastErr=(j&&j.error)||'ไม่ทราบสาเหตุ';toast('ส่งไม่สำเร็จ: '+lastErr,'bad')}}
+ catch(e){if(String(e.message)=='AUTH')toast('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่ (ข้อมูลที่คีย์ยังอยู่ในเครื่อง)','bad');else{lastErr=e.message;toast('ส่งไม่สำเร็จ: '+e.message,'bad')}}
  b.disabled=false;b.textContent='☁ บันทึก';syncPill()}
 
 /* ===== เหตุการณ์ ===== */
@@ -735,7 +742,7 @@ $('#v_pay').onclick=e=>{const t=e.target;
   const items={};ck.forEach(c=>items[c.dataset.a]=r2(+c.dataset.v));
   pay.push({id:Date.now(),d,m,no,g:pc,items,gross:r2(psum()),wht:+$('#payW').value||0,net:+$('#payN').value||0,note:$('#payNote').value.trim()});
   persist('pay',pay);render();toast('บันทึกรับชำระแล้ว '+ck.length+' บิล')}};
-$('#btnPull').onclick=()=>pull(true);$('#btnSave2').onclick=save;$('#btnSave').onclick=save;$('#btnOut').onclick=lock;
+$('#btnPull').onclick=()=>pull(true);$('#btnSave2').onclick=save;$('#btnPull2').onclick=()=>pull(true);$('#btnSave').onclick=save;$('#btnOut').onclick=lock;
 $('#pwBtn').onclick=doLogin;$('#pw').onkeydown=e=>{if(e.key=='Enter')doLogin()};
 $('#apiUrl').value=apiUrl();
 $('#apiSave').onclick=()=>{const u=$('#apiUrl').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec','bad');return}ls('api',u||null);synced=false;syncPill();toast(u?'บันทึกลิงก์แล้ว':'ยกเลิกการเชื่อม Sheets');if(u)lock()};
