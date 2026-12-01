@@ -525,12 +525,12 @@ function colHTML(){const {P,byM,byC}=colData();if(!P.length)return '<div class="
 /* ---- ใบแจ้งยอดลูกค้า ---- */
 let stc='';
 let stmOv=!!ls('stmOv');
-const STM_N=36,STM_L=20; // จำนวนแถวต่อหน้า (หน้าทั่วไป / หน้าสุดท้ายที่มีข้อความและลายเซ็น)
+const STM_N=38,STM_L=30; // จำนวนแถวต่อหน้า (หน้าทั่วไป / หน้าสุดท้ายที่มีข้อความและลายเซ็น)
 function stmRows(g){return rows.filter(r=>r.g==g&&r.amt>0.005).map(r=>({r,x:calc(r)})).filter(o=>!stmOv||o.x.d>0).sort((a,b)=>(a.r.date||0)-(b.r.date||0))}
 function stmHTML(g){
  const it=stmRows(g),c=cfg[g],T=it.reduce((s,o)=>s+o.r.amt,0),O=it.filter(o=>o.x.d>0).reduce((s,o)=>s+o.r.amt,0);
  const pages=[];let rem=it.slice();
- while(rem.length>STM_L){const n=rem.length>STM_N?STM_N:Math.max(rem.length-STM_L,Math.ceil(rem.length/2));pages.push(rem.slice(0,n));rem=rem.slice(n)}
+ while(rem.length>STM_L){const n=rem.length>STM_N?STM_N:rem.length-5;pages.push(rem.slice(0,n));rem=rem.slice(n)}
  pages.push(rem);
  const P=pages.length,title=stmOv?'ใบแจ้งยอดค้างชำระที่เกินกำหนด':'ใบแจ้งยอดค้างชำระ';let no=0;
  const pt=pages.map(pg=>pg.reduce((s,o)=>s+o.r.amt,0));
