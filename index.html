@@ -156,6 +156,7 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
 @media (prefers-color-scheme:dark){:root{--bg:#12151a}.side{background:#0d1016}}
 .remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:6px 10px;margin-bottom:8px}
 .dsrc{font-size:11px;color:var(--mut);max-width:260px;line-height:1.25}
+.editbox{border:2px solid var(--warn);background:var(--warnbg)}.editbox h3{color:var(--warn)}tr.editing td{background:var(--warnbg)!important;font-weight:bold}
 /* พิมพ์ / PDF */
 #printArea{display:none}
 @media print{
@@ -540,20 +541,24 @@ function renderStm(){const gs=[...new Set(rows.filter(r=>r.amt>0.005).map(r=>r.g
 const pfd=p=>fd(pd(p.d.split('-').reverse().join('/')));
 const psum=()=>$$('.pk:checked').reduce((s,c)=>s+(+c.dataset.v),0);
 function payHistHTML(withBtn){let T=[0,0,0];
- const h=pay.slice().reverse().map(p=>{T[0]+=p.gross;T[1]+=p.wht;T[2]+=p.net;const df=r2(p.gross-p.wht-p.net);return `<tr><td class="c">${pfd(p)}</td><td class="l">${esc(p.g)}</td><td class="c">${esc(p.m)}</td><td class="l">${esc(p.no)}</td><td class="l" style="white-space:normal;max-width:280px">${esc(Object.keys(p.items).join(', '))}</td><td>${fmt(p.gross)}</td><td>${fmt(p.wht)}</td><td>${fmt(p.net)}</td><td class="${df?'o':''}">${fmt(df)}</td><td class="l">${esc(p.note)}</td>${withBtn?`<td class="c"><button class="btn sm" data-del="${p.id}">ยกเลิก</button></td>`:''}</tr>`}).join('');
+ const h=pay.slice().reverse().map(p=>{T[0]+=p.gross;T[1]+=p.wht;T[2]+=p.net;const df=r2(p.gross-p.wht-p.net);return `<tr${withBtn&&p.id==editId?' class="editing"':''}><td class="c">${pfd(p)}</td><td class="l">${esc(p.g)}</td><td class="c">${esc(p.m)}</td><td class="l">${esc(p.no)}</td><td class="l" style="white-space:normal;max-width:280px">${esc(Object.keys(p.items).join(', '))}</td><td>${fmt(p.gross)}</td><td>${fmt(p.wht)}</td><td>${fmt(p.net)}</td><td class="${df?'o':''}">${fmt(df)}</td><td class="l">${esc(p.note)}</td>${withBtn?`<td class="c" style="white-space:nowrap"><button class="btn sm" data-edit="${p.id}">✏ แก้ไข</button> <button class="btn sm" data-del="${p.id}" style="color:var(--bad)">🗑 ลบ</button></td>`:''}</tr>`}).join('');
  return `<table><thead><tr>${th(['วันที่รับ','ลูกค้า','วิธีชำระ','เลขที่เช็ค/อ้างอิง','ใบส่งสินค้า','ยอดตัดหนี้','หัก ณ ที่จ่าย','รับจริง','ส่วนต่าง','หมายเหตุ',...(withBtn?['']:[])],'g5')}</tr></thead><tbody>${h||`<tr><td colspan="${withBtn?11:10}" class="c">ยังไม่มีรายการ</td></tr>`}${pay.length?`<tr class="gt"><td colspan="5" class="l">รวม ${pay.length} รายการ</td><td>${fmt(T[0])}</td><td>${fmt(T[1])}</td><td>${fmt(T[2])}</td><td colspan="${withBtn?3:2}"></td></tr>`:''}</tbody></table>`}
+let editId=null;
 function renderPay(){
- const open=rows.filter(r=>r.amt>0.005),gs=[...new Set(open.map(r=>r.g))];
- if(!gs.includes(pc))pc=gs[0]||'';
- const bs=open.filter(r=>r.g==pc).sort((a,b)=>(a.date||0)-(b.date||0));
+ const E=editId?pay.find(p=>p.id==editId):null;if(editId&&!E)editId=null;
+ const open=rows.filter(r=>r.amt>0.005);let gs=[...new Set(open.map(r=>r.g))];
+ if(E){pc=E.g;gs=[E.g]}else if(!gs.includes(pc))pc=gs[0]||'';
+ const bs=rows.filter(r=>r.g==pc&&(r.amt>0.005||(E&&E.items[r.ref]))).sort((a,b)=>(a.date||0)-(b.date||0)).map(r=>({r,v:r2(r.amt+((E&&E.items[r.ref])||0)),on:!!(E&&E.items[r.ref])}));
  const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
- $('#v_pay').innerHTML=`<div class="vh"><h2>ตัดชำระ</h2><span>บิลที่ตัดแล้วจะหายจากรายงาน และกลับมาถ้ากดยกเลิก</span></div>
- <div class="panel"><h3>บันทึกรับชำระ</h3>
- <div class="fbar">ลูกค้า <select id="payCust" class="inp" style="max-width:420px">${gs.map(g=>`<option value="${esc(g)}"${g==pc?' selected':''}>${esc(g)} ${esc(cust[g].name)}</option>`).join('')}</select><span class="hint">ติ๊กบิลที่ลูกค้าจ่าย (ตัดเต็มยอดคงค้างของบิลนั้น)</span></div>
- <div class="tw" style="max-height:300px;display:inline-block;max-width:100%"><table style="width:auto;min-width:0"><thead><tr><th class="g1"><input type="checkbox" id="payAll"></th>${th(['ใบส่งสินค้า','ใบวางบิล','วันที่ต้องชำระ','จำนวนวัน','ยอดคงค้าง'],'g1')}</tr></thead><tbody>${bs.map(r=>{const x=calc(r);return `<tr class="${x.d>0?'ov':'nd'}"><td class="c"><input type="checkbox" class="pk" data-a="${esc(r.ref)}" data-v="${r.amt}"></td><td class="l">${esc(r.ref)}</td><td class="l">${esc(r.lay)}</td><td class="c">${fd(x.due)}</td><td class="c ${x.d>0?'o':'n'}">${x.d>0?'+'+x.d:x.d}</td><td>${fmt(r.amt)}</td></tr>`}).join('')||'<tr><td colspan="6" class="c">ไม่มีบิลค้าง</td></tr>'}</tbody></table></div>
- <div class="pf"><label>วันที่รับ<input type="date" id="payDate" class="inp" value="${today}"></label><label>วิธีชำระ<select id="payM" class="inp"><option>เช็ค</option><option>เงินโอน</option><option>เงินสด</option></select></label><label>เลขที่เช็ค / อ้างอิงโอน<input id="payNo" class="inp" style="width:170px"></label><label>ยอดตัดหนี้ (บิลที่ติ๊ก)<b id="payG">0.00</b></label><label>หัก ณ ที่จ่าย<input type="number" step="0.01" id="payW" class="inp" style="width:110px"></label><span style="padding-bottom:3px"><button class="btn sm" data-w="1">1%</button> <button class="btn sm" data-w="2">2%</button> <button class="btn sm" data-w="3">3%</button></span><label>รับจริง<input type="number" step="0.01" id="payN" class="inp" style="width:120px"></label><label>ส่วนต่าง<b id="payD">0.00</b></label><label>หมายเหตุ<input id="payNote" class="inp" style="width:180px"></label><button class="btn pri" id="paySave" style="margin-bottom:0">บันทึกรับชำระ</button></div>
+ const v=(k,d)=>E?esc(E[k]==null?'':E[k]):d;
+ $('#v_pay').innerHTML=`<div class="vh"><h2>ตัดชำระ</h2><span>บิลที่ตัดแล้วจะหายจากรายงาน · แก้ไขหรือลบรายการได้ที่ประวัติรับชำระ</span></div>
+ <div class="panel${E?' editbox':''}"><h3>${E?'✏ แก้ไขรายการรับชำระ วันที่ '+pfd(E)+' · '+esc(E.g):'บันทึกรับชำระ'}</h3>
+ <div class="fbar">ลูกค้า <select id="payCust" class="inp" style="max-width:420px"${E?' disabled':''}>${gs.map(g=>`<option value="${esc(g)}"${g==pc?' selected':''}>${esc(g)} ${esc(cust[g]?cust[g].name:'')}</option>`).join('')}</select><span class="hint">${E?'ติ๊กเพิ่ม/เอาติ๊กออกได้ — บิลที่เอาติ๊กออกจะกลับไปค้างชำระ':'ติ๊กบิลที่ลูกค้าจ่าย (ตัดเต็มยอดคงค้างของบิลนั้น)'}</span></div>
+ <div class="tw" style="max-height:300px;display:inline-block;max-width:100%"><table style="width:auto;min-width:0"><thead><tr><th class="g1"><input type="checkbox" id="payAll"></th>${th(['ใบส่งสินค้า','ใบวางบิล','วันที่ต้องชำระ','จำนวนวัน','ยอดคงค้าง'],'g1')}</tr></thead><tbody>${bs.map(({r,v,on})=>{const x=calc(r);return `<tr class="${x.d>0?'ov':'nd'}"><td class="c"><input type="checkbox" class="pk" data-a="${esc(r.ref)}" data-v="${v}"${on?' checked':''}></td><td class="l">${esc(r.ref)}</td><td class="l">${esc(r.lay)}</td><td class="c">${fd(x.due)}</td><td class="c ${x.d>0?'o':'n'}">${x.d>0?'+'+x.d:x.d}</td><td>${fmt(v)}</td></tr>`}).join('')||'<tr><td colspan="6" class="c">ไม่มีบิลค้าง</td></tr>'}</tbody></table></div>
+ <div class="pf"><label>วันที่รับ<input type="date" id="payDate" class="inp" value="${v('d',today)}"></label><label>วิธีชำระ<select id="payM" class="inp">${['เช็ค','เงินโอน','เงินสด'].map(m=>`<option${E&&E.m==m?' selected':''}>${m}</option>`).join('')}</select></label><label>เลขที่เช็ค / อ้างอิงโอน<input id="payNo" class="inp" style="width:170px" value="${v('no','')}"></label><label>ยอดตัดหนี้ (บิลที่ติ๊ก)<b id="payG">0.00</b></label><label>หัก ณ ที่จ่าย<input type="number" step="0.01" id="payW" class="inp" style="width:110px" value="${E&&E.wht?E.wht:''}"></label><span style="padding-bottom:3px"><button class="btn sm" data-w="1">1%</button> <button class="btn sm" data-w="2">2%</button> <button class="btn sm" data-w="3">3%</button></span><label>รับจริง<input type="number" step="0.01" id="payN" class="inp" style="width:120px" value="${E&&E.net?E.net:''}"></label><label>ส่วนต่าง<b id="payD">0.00</b></label><label>หมายเหตุ<input id="payNote" class="inp" style="width:180px" value="${v('note','')}"></label><button class="btn pri" id="paySave">${E?'💾 บันทึกการแก้ไข':'บันทึกรับชำระ'}</button>${E?'<button class="btn" id="payCancel">ยกเลิกการแก้ไข</button>':''}</div>
  <div class="hint">ปุ่ม 1/2/3% คิดจากยอดก่อน VAT 7% (ยอดที่ติ๊ก ÷ 1.07) แก้ตัวเลขเองได้ · ส่วนต่าง = ยอดตัดหนี้ − หัก ณ ที่จ่าย − รับจริง (เช่น ค่าธรรมเนียมโอน)</div></div>
  <div class="panel"><h3>ประวัติรับชำระ <span class="hint">(${pay.length} รายการ)</span></h3><div class="tw" style="max-height:none">${payHistHTML(true)}</div></div>`;
+ if(E)payCalc(false);
 }
 function payCalc(auto){const g=psum(),w=+$('#payW').value||0;$('#payG').textContent=fmt0(g);if(auto)$('#payN').value=g?(g-w).toFixed(2):'';
  const d=r2(g-w-(+$('#payN').value||0));$('#payD').textContent=fmt0(d);$('#payD').className=d?'o':''}
@@ -736,12 +741,15 @@ $('#v_pay').onchange=e=>{const t=e.target;if(t.id=='payCust'){pc=t.value;renderP
 $('#v_pay').oninput=e=>{if(e.target.id=='payW')payCalc(true);if(e.target.id=='payN')payCalc(false)};
 $('#v_pay').onclick=e=>{const t=e.target;
  if(t.dataset.w){$('#payW').value=(psum()/1.07*t.dataset.w/100).toFixed(2);payCalc(true)}
- else if(t.dataset.del){if(confirm('ยกเลิกรายการรับชำระนี้? บิลจะกลับมาค้างชำระ')){pay=pay.filter(p=>p.id!=t.dataset.del);persist('pay',pay);render();toast('ยกเลิกรายการแล้ว')}}
+ else if(t.dataset.del){const P=pay.find(p=>p.id==t.dataset.del);if(P&&confirm('ลบรายการรับชำระนี้?\n'+pfd(P)+' · '+P.g+' · '+P.m+' '+P.no+' · ยอด '+fmt0(P.gross)+'\n\nบิลในรายการนี้จะกลับมาค้างชำระ')){pay=pay.filter(p=>p.id!=P.id);if(editId==P.id)editId=null;persist('pay',pay);render();toast('ลบรายการแล้ว')}}
+ else if(t.dataset.edit){editId=+t.dataset.edit;renderPay();$('#v_pay').scrollIntoView({behavior:'smooth'});toast('แก้ไขรายการด้านบน แล้วกด 💾 บันทึกการแก้ไข')}
+ else if(t.id=='payCancel'){editId=null;renderPay()}
  else if(t.id=='paySave'){const ck=$$('.pk:checked'),m=$('#payM').value,no=$('#payNo').value.trim(),d=$('#payDate').value;
   if(!ck.length){toast('ติ๊กบิลที่ลูกค้าชำระก่อน','bad');return}if(!d){toast('ใส่วันที่รับชำระ','bad');return}if(m=='เช็ค'&&!no){toast('ใส่เลขที่เช็ค','bad');return}
   const items={};ck.forEach(c=>items[c.dataset.a]=r2(+c.dataset.v));
-  pay.push({id:Date.now(),d,m,no,g:pc,items,gross:r2(psum()),wht:+$('#payW').value||0,net:+$('#payN').value||0,note:$('#payNote').value.trim()});
-  persist('pay',pay);render();toast('บันทึกรับชำระแล้ว '+ck.length+' บิล')}};
+  const rec={id:editId||Date.now(),d,m,no,g:pc,items,gross:r2(psum()),wht:+$('#payW').value||0,net:+$('#payN').value||0,note:$('#payNote').value.trim()};
+  if(editId){const i=pay.findIndex(p=>p.id==editId);if(i>=0)pay[i]=rec;else pay.push(rec);editId=null;persist('pay',pay);render();toast('แก้ไขรายการรับชำระแล้ว')}
+  else{pay.push(rec);persist('pay',pay);render();toast('บันทึกรับชำระแล้ว '+ck.length+' บิล')}}};
 $('#btnPull').onclick=()=>pull(true);$('#btnSave2').onclick=save;$('#btnPull2').onclick=()=>pull(true);$('#btnSave').onclick=save;$('#btnOut').onclick=lock;
 $('#pwBtn').onclick=doLogin;$('#pw').onkeydown=e=>{if(e.key=='Enter')doLogin()};
 $('#apiUrl').value=apiUrl();
