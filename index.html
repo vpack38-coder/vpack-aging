@@ -158,6 +158,11 @@ svg.ch{width:100%;display:block}.dn svg.ch{height:auto}svg.ch text{font-family:T
 .remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:6px 10px;margin-bottom:8px}
 .dsrc{font-size:11px;color:var(--mut);max-width:260px;line-height:1.25}
 .editbox{border:2px solid var(--warn);background:var(--warnbg)}.editbox h3{color:var(--warn)}tr.editing td{background:var(--warnbg)!important;font-weight:bold}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-size:12px}
+.chip input{margin:0}.chip small{color:var(--mut)}.chip.on{border-color:var(--acc);background:var(--acc2)}.chip.ovc{border-left:3px solid var(--bad)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.stm .mf{margin:4px 0 0;padding:4px 8px;background:#fff6dc;border:1px solid #f0d58a;border-radius:4px;font-size:12px}
 /* พิมพ์ / PDF */
 #printArea{display:none}
 @media print{
@@ -524,9 +529,11 @@ function colHTML(){const {P,byM,byC}=colData();if(!P.length)return '<div class="
 
 /* ---- ใบแจ้งยอดลูกค้า ---- */
 let stc='';
-let stmOv=!!ls('stmOv');
+let stmOv=!!ls('stmOv'),stmMon=null; // stmMon = รายการเดือนที่ต้องชำระที่เลือก (null = ทุกเดือน)
+const dueKey=x=>x.due==null?'9':iso(x.due).slice(0,7),dueLbl=k=>k=='9'?'ไม่ระบุ':thMonth(k);
 const STM_N=38,STM_L=30; // จำนวนแถวต่อหน้า (หน้าทั่วไป / หน้าสุดท้ายที่มีข้อความและลายเซ็น)
-function stmRows(g){return rows.filter(r=>r.g==g&&r.amt>0.005).map(r=>({r,x:calc(r)})).filter(o=>!stmOv||o.x.d>0).sort((a,b)=>(a.r.date||0)-(b.r.date||0))}
+function stmBase(g){return rows.filter(r=>r.g==g&&r.amt>0.005).map(r=>({r,x:calc(r)})).filter(o=>!stmOv||o.x.d>0)}
+function stmRows(g){return stmBase(g).filter(o=>!stmMon||stmMon.includes(dueKey(o.x))).sort((a,b)=>(a.r.date||0)-(b.r.date||0))}
 function stmHTML(g){
  const it=stmRows(g),c=cfg[g],T=it.reduce((s,o)=>s+o.r.amt,0),O=it.filter(o=>o.x.d>0).reduce((s,o)=>s+o.r.amt,0);
  const pages=[];let rem=it.slice();
@@ -537,7 +544,7 @@ function stmHTML(g){
  return pages.map((pg,pi)=>{const last=pi==P-1;
   const tr=pg.map(({r,x})=>{no++;return `<tr class="${x.d>0?'ov':''}"><td class="c">${no}</td><td class="c">${fd(r.date)}</td><td class="l">${esc(r.ref)}</td><td class="l">${esc(r.lay)}</td><td class="c">${fd(x.due)}</td><td class="c ${x.d>0?'o':''}">${x.d>0?'เกิน '+x.d+' วัน':x.d==0?'ครบกำหนดวันนี้':'อีก '+(-x.d)+' วัน'}</td><td>${fmt(r.amt)}</td></tr>`}).join('');
   return `<div class="pg"><div class="stm"><div class="sh"><div><b>${COMPANY}</b></div><div class="r"><b>${title}</b><br><small>STATEMENT OF ACCOUNT · หน้า ${pi+1} / ${P}</small></div></div>
- <table class="si"><tr><td style="width:60%">เรียน <b>${esc(cust[g].name)}</b><br>รหัสลูกค้า ${esc(g)}</td><td>ณ วันที่ <b>${fd(rd)}</b><br>เงื่อนไข ${c.m?'วางบิลสิ้นเดือน เครดิต '+c.cr+' วัน':'ตามวันครบกำหนดในใบแจ้งหนี้'}</td></tr></table>
+ <table class="si"><tr><td style="width:60%">เรียน <b>${esc(cust[g].name)}</b><br>รหัสลูกค้า ${esc(g)}</td><td>ณ วันที่ <b>${fd(rd)}</b><br>เงื่อนไข ${c.m?'วางบิลสิ้นเดือน เครดิต '+c.cr+' วัน':'ตามวันครบกำหนดในใบแจ้งหนี้'}</td></tr></table>${stmMon?`<div class="mf">เฉพาะบิลที่ต้องชำระในเดือน: <b>${stmMon.slice().sort().map(dueLbl).join(', ')}</b></div>`:''}
  <table class="sb"><thead><tr><th>ลำดับ</th><th>วันที่ส่งสินค้า</th><th>ใบส่งสินค้า</th><th>ใบวางบิล</th><th>วันที่ต้องชำระ</th><th>สถานะ</th><th>ยอดค้างชำระ (บาท)</th></tr></thead><tbody>${tr||`<tr><td colspan="7" class="c">${stmOv?'ไม่มียอดที่เกินกำหนด':'ไม่มียอดค้างชำระ'}</td></tr>`}</tbody>
  <tfoot>${P>1?`<tr class="st"><td colspan="6" class="l">รวมหน้านี้ (${pg.length} รายการ)</td><td>${fmt0(pt[pi])}</td></tr>`:''}${last?`<tr class="gt"><td colspan="6" class="l">รวม${stmOv?'ยอดที่เกินกำหนด':'ยอดค้างชำระ'}ทั้งสิ้น ${P>1?'(ทุกหน้า) ':''}(${it.length} รายการ)</td><td>${fmt0(T)}</td></tr>${!stmOv&&O?`<tr><td colspan="6" class="l o">ในจำนวนนี้ เกินกำหนดชำระแล้ว</td><td class="o"><b>${fmt0(O)}</b></td></tr>`:''}`:`<tr><td colspan="7" class="c" style="color:#555">— ยอดต่อหน้าถัดไป —</td></tr>`}</tfoot></table>
  ${last?`${P>1?`<table class="ps"><tr><th>สรุปยอดแต่ละหน้า</th>${pt.map((v,i)=>`<td>หน้า ${i+1}<br><b>${fmt0(v)}</b></td>`).join('')}<td class="pst">รวมทุกหน้า<br><b>${fmt0(T)}</b></td></tr></table>`:''}
@@ -545,11 +552,13 @@ function stmHTML(g){
  <div class="sg"><div>ผู้จัดทำ<br><br>............................................<br>ฝ่ายบัญชีลูกหนี้</div><div>ผู้ตรวจสอบ<br><br>............................................<br>&nbsp;</div></div>`:''}</div></div>`}).join('');
 }
 function renderStm(){const gs=[...new Set(rows.filter(r=>r.amt>0.005).map(r=>r.g))].sort();if(!gs.includes(stc))stc=gs[0]||'';
- const ovg=gs.filter(g=>rows.some(r=>r.g==g&&r.amt>0.005&&calc(r).d>0));
+ const ovg=gs.filter(g=>stmRows(g).some(o=>o.x.d>0));
  $('#v_stm').innerHTML=`<div class="vh"><h2>ใบแจ้งยอดลูกค้า</h2><span>พิมพ์/บันทึก PDF ส่งลูกค้าเพื่อแจ้งยอดหรือทวงถาม · หัวกระดาษและยอดรวมออกทุกหน้า</span></div>
  <div class="fbar"><select id="stmC" class="inp" style="max-width:420px">${gs.map(g=>`<option value="${esc(g)}"${g==stc?' selected':''}>${esc(g)} ${esc(cust[g].name)}${ovg.includes(g)?' ⚠ เกินกำหนด':''}</option>`).join('')}</select>
  <label><input type="checkbox" id="stmOv"${stmOv?' checked':''}> เฉพาะบิลที่เกินกำหนด</label>
  <button class="btn pri" data-p="stm">🖨 พิมพ์ลูกค้ารายนี้</button><button class="btn" data-p="stmAll">🖨 พิมพ์ทุกรายที่เกินกำหนด (${ovg.length} ราย)</button></div>
+ ${(()=>{if(!stc)return '';const m={};stmBase(stc).forEach(o=>{const k=dueKey(o.x);m[k]=m[k]||[0,0,0];m[k][0]++;m[k][1]+=o.r.amt;if(o.x.d>0)m[k][2]++});const ks=Object.keys(m).sort();
+  return `<div class="mchips"><span class="hint">เดือนที่ต้องชำระ:</span><button class="btn sm${!stmMon?' on':''}" data-mall>ทุกเดือน</button>${ks.map(k=>`<label class="chip${(!stmMon||stmMon.includes(k))?' on':''}${m[k][2]?' ovc':''}"><input type="checkbox" data-mon="${k}"${(!stmMon||stmMon.includes(k))?' checked':''}>${dueLbl(k)} <small>${m[k][0]} บิล · ${fmt0(m[k][1])}${m[k][2]?' · เกิน':''}</small></label>`).join('')}</div>`})()}
  <div class="papers">${stc?stmHTML(stc):'<div class="empty">ไม่มีลูกค้าค้างชำระ</div>'}</div>`}
 
 /* ===== ตัดชำระ ===== */
@@ -658,7 +667,7 @@ function printReport(k){
  const n=new Date(),now=fd(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))+' '+n.toTimeString().slice(0,5);
  let h='',land=['out','sum','pay','plan','inv','cmp','col'].includes(k);
  if(k=='stm'||k=='stmAll'){
-  const gs=k=='stm'?[stc]:[...new Set(rows.filter(r=>r.amt>0.005&&calc(r).d>0).map(r=>r.g))].sort();
+  const gs=k=='stm'?[stc]:[...new Set(rows.filter(r=>r.amt>0.005).map(r=>r.g))].sort().filter(g=>stmRows(g).some(o=>o.x.d>0));
   if(!gs[0]){toast('ไม่มีลูกค้าที่ต้องพิมพ์','bad');return}
   h=gs.map(g=>stmHTML(g)).join('');
  }else{
@@ -751,7 +760,9 @@ $('#cg').onchange=e=>{const t=e.target;if(t.dataset.g)cfg[t.dataset.g].m=t.check
 $('#cgQ').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('#cg>div[data-q]').forEach(d=>d.hidden=q&&!d.dataset.q.includes(q))};
 const setAll=v=>{if(!rows.length)return;for(const g in cfg)cfg[g].m=v;persist('cfg',cfg);renderSet();render()};
 $('#all1').onclick=()=>setAll(true);$('#all0').onclick=()=>setAll(false);
-$('#v_stm').onchange=e=>{if(e.target.id=='stmC'){stc=e.target.value;renderStm()}if(e.target.id=='stmOv'){stmOv=e.target.checked;ls('stmOv',stmOv);renderStm()}};
+$('#v_stm').addEventListener('click',e=>{if(e.target.closest('[data-mall]')){stmMon=null;renderStm()}});
+$('#v_stm').onchange=e=>{const t=e.target;if(t.id=='stmC'){stc=t.value;stmMon=null;renderStm()}
+ if(t.dataset.mon){const all=$$('#v_stm [data-mon]').map(c=>c.dataset.mon),on=$$('#v_stm [data-mon]:checked').map(c=>c.dataset.mon);stmMon=on.length==all.length?null:on;renderStm()}if(e.target.id=='stmOv'){stmOv=e.target.checked;ls('stmOv',stmOv);renderStm()}};
 $('#v_pay').onchange=e=>{const t=e.target;if(t.id=='payCust'){pc=t.value;renderPay()}else if(t.id=='payAll'){$$('.pk').forEach(c=>c.checked=t.checked);payCalc(true)}else if(t.classList.contains('pk'))payCalc(true)};
 $('#v_pay').oninput=e=>{if(e.target.id=='payW')payCalc(true);if(e.target.id=='payN')payCalc(false)};
 $('#v_pay').onclick=e=>{const t=e.target;
